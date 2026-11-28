@@ -150,6 +150,16 @@ select.btn{appearance:none;padding-right:14px}
 .week div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
 .week i{display:block;height:54px;border-radius:8px;background:var(--surface-2);position:relative;overflow:hidden;margin-bottom:4px}
 .week i b{position:absolute;bottom:0;left:0;right:0;background:var(--accent);border-radius:8px}
+.mushaf{padding:22px 18px;direction:rtl;text-align:justify;text-align-last:center;font-family:var(--f-ar);line-height:2.3;margin-bottom:14px}
+.mushaf .v{border-radius:8px;cursor:pointer;transition:background .2s;scroll-margin-top:90px}
+.mushaf .v.playing{background:var(--accent-soft)}
+.mushaf .v.here{background:var(--gold-soft)}
+.mhead{text-align:center;padding:6px 0 2px}
+.mhead .ar{font-family:var(--f-ar);font-size:30px}
+.mframe{border:1.5px solid var(--gold);border-radius:12px;padding:4px 10px;display:inline-block;margin-bottom:6px}
+.pager{display:flex;gap:8px;justify-content:space-between;margin-bottom:12px}
+.pager .btn{flex:1}
+.fs{display:flex;gap:6px;align-items:center;margin-left:auto}
 .note{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
 @media (max-width:420px){.ayah .ar{font-size:25px}.memo .ar{font-size:28px}.stat b{font-size:19px}}
 </style>
@@ -171,6 +181,7 @@ select.btn{appearance:none;padding-right:14px}
 
 <nav class="tabs"><div class="wrap">
   <a href="#/" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Accueil</a>
+  <a href="#/coran" data-t="coran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5z"/><path d="M12 7v12"/></svg>Lire</a>
   <a href="#/sourates" data-t="sourates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>Sourates</a>
   <a href="#/revision" data-t="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Révision<span class="dot" id="dueDot" style="display:none"></span></a>
   <a href="#/reglages" data-t="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Réglages</a>
@@ -201,9 +212,9 @@ const LS = {
   get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true};
+const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,fs:30};
 let S = Object.assign({}, DEF_SETTINGS, LS.get("coran.settings",{}));
-let P = Object.assign({mem:{},log:{},last:null,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
+let P = Object.assign({mem:{},log:{},last:null,read:null,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
 const saveS=()=>LS.set("coran.settings",S), saveP=()=>LS.set("coran.progress",P);
 const mem = {}; // cache sourates en mémoire
 
@@ -281,6 +292,13 @@ async function render(){
   if(r.v==="home")return viewHome(app);
   if(r.v==="sourates")return viewList(app);
   if(r.v==="reglages")return viewSettings(app);
+  if(r.v==="coran"){
+    let n=r.s||(P.read&&P.read.s)||1;if(n<1||n>114)n=1;
+    const at=r.s?(r.m!=="lire"?+r.m:0):(P.read&&P.read.a)||0;
+    $("#title").innerHTML=`${esc(SURAHS[n-1].name)}<small>${n}</small>`;
+    app.innerHTML=loading();let d;try{d=await loadSurah(n)}catch(e){if(id===renderId)app.innerHTML=errBox(e);return}
+    if(id!==renderId)return;return viewMushaf(app,n,d,at);
+  }
   if(r.v==="revision"){app.innerHTML=loading();return viewReview(app,id)}
   if(r.v==="s"&&r.s>=1&&r.s<=114){
     app.innerHTML=loading();
@@ -317,6 +335,7 @@ function viewHome(app){
   </div>
   <a class="card cta gold" href="#/revision"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><strong>Révision du jour</strong><small>${due?`${due} verset${due>1?"s":""} à réviser`:"Rien à réviser pour l'instant"}</small></div></a>
   ${last?`<a class="card cta" href="#/s/${last.n}/memo/${firstUnmem(last.n)}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg></span><div><strong>Continuer : ${esc(last.name)}</strong><small>${memCount(last.n)}/${last.count} versets mémorisés</small><div class="bar" style="margin-top:6px"><i style="width:${memCount(last.n)/last.count*100}%"></i></div></div></a>`:""}
+  <a class="card cta" href="#/coran"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5z"/><path d="M12 7v12"/></svg></span><div><strong>${P.read?"Reprendre la lecture":"Lire le Coran"}</strong><small>${P.read?`${esc(SURAHS[P.read.s-1].name)} · verset ${P.read.a}`:"Lecture simple, du début à la fin"}</small></div></a>
   <div class="card pad" style="margin-bottom:12px"><h2>Ta semaine</h2>
     <div class="week">${days.map(x=>`<div><i><b style="height:${x.v/mx*100}%"></b></i>${jours[new Date(x.d+"T12:00:00").getDay()]}</div>`).join("")}</div></div>
   <h2 style="margin:18px 0 10px">Pour bien commencer</h2>
@@ -342,7 +361,7 @@ function viewRead(app,n,d){
   const s=SURAHS[n-1];
   app.innerHTML=surahHead(n,"lire")+`
   <div class="toolbar"><button class="btn primary" id="playAll">${ICON_PLAY} Écouter la sourate</button>
-  <button class="btn sm ${S.translit?"gold":""}" id="tgTr">Phonétique</button><button class="btn sm ${S.trans?"gold":""}" id="tgFr">Traduction</button></div>
+  <a class="btn sm" href="#/coran/${n}">Lecture simple</a><button class="btn sm ${S.translit?"gold":""}" id="tgTr">Phonétique</button><button class="btn sm ${S.trans?"gold":""}" id="tgFr">Traduction</button></div>
   ${n!==1&&n!==9?'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>':""}
   <div id="ayahs">${d.map(x=>{const m=!!P.mem[n+":"+x.a];return `<div class="card ayah" id="a${x.a}">
     <div class="ar">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></div>
@@ -352,6 +371,30 @@ function viewRead(app,n,d){
   $("#tgTr").onclick=()=>{S.translit=!S.translit;saveS();viewRead(app,n,d)};
   $("#tgFr").onclick=()=>{S.trans=!S.trans;saveS();viewRead(app,n,d)};
   app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const x=d[+b.dataset.play-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],S.repeat)});
+}
+
+let readObs=null;
+function viewMushaf(app,n,d,at){
+  const s=SURAHS[n-1];
+  const nav=`<div class="pager">${n>1?`<a class="btn" href="#/coran/${n-1}">← ${esc(SURAHS[n-2].name)}</a>`:"<span></span>"}${n<114?`<a class="btn" href="#/coran/${n+1}">${esc(SURAHS[n].name)} →</a>`:"<span></span>"}</div>`;
+  app.innerHTML=`
+  <div class="toolbar"><button class="btn primary" id="mpAll">${ICON_PLAY} Écouter</button><a class="btn sm" href="#/s/${n}">Traduction</a>
+    <span class="fs"><button class="btn sm" id="fsM" aria-label="Réduire le texte">A−</button><button class="btn sm" id="fsP" aria-label="Agrandir le texte">A+</button></span></div>
+  <div class="card mushaf" id="mText" style="font-size:${S.fs}px">
+    <div class="mhead"><span class="mframe"><span class="ar">${esc(s.ar||"سورة")}</span></span><div style="font-family:var(--f-ui);font-size:13px;color:var(--muted);direction:ltr">${esc(s.name)} · ${esc(s.fr)} · ${s.count} versets</div></div>
+    ${n!==1&&n!==9?'<div class="bism" style="font-size:1em">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>':""}
+    ${d.map(x=>`<span class="v" id="a${x.a}" data-a="${x.a}">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></span>`).join(" ")}
+  </div>${nav}
+  <p class="note">Touche un verset pour l'écouter. Ta position de lecture est enregistrée automatiquement.</p>`;
+  const setFs=v=>{S.fs=Math.max(20,Math.min(48,v));saveS();$("#mText").style.fontSize=S.fs+"px"};
+  $("#fsM").onclick=()=>setFs(S.fs-3);$("#fsP").onclick=()=>setFs(S.fs+3);
+  $("#mpAll").onclick=()=>{const from=at>1?at:1;playAyahs(n,d.slice(from-1),1)};
+  app.querySelectorAll(".mushaf .v").forEach(v=>v.onclick=()=>{const x=d[+v.dataset.a-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],1)});
+  if(at>1){const el=document.getElementById("a"+at);if(el){el.classList.add("here");setTimeout(()=>{el.scrollIntoView({block:"start"});setTimeout(()=>el.classList.remove("here"),2500)},50)}}
+  P.read={s:n,a:at||1};saveP();
+  if(readObs)readObs.disconnect();
+  readObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.boundingClientRect.top<innerHeight*0.5){const a=+e.target.dataset.a;if(route().v==="coran"){P.read={s:n,a};saveP()}}},{rootMargin:"-80px 0px -50% 0px"});
+  app.querySelectorAll(".mushaf .v").forEach(v=>readObs.observe(v));
 }
 
 let memoLevel=0;
