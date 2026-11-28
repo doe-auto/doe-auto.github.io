@@ -166,6 +166,8 @@ table.prev td{padding:7px 8px;border-bottom:1px solid var(--line)}
 .toast.on{opacity:1;transform:translateX(-50%)}
 @media (max-width:640px){details.lot>summary .badge{display:none}.saved{display:none}.top .in{gap:8px}.mainnav a{padding:7px 8px}.brand{font-size:20px}}
 html,body{overflow-x:clip}
+.chip{display:inline-flex;align-items:center;gap:2px;padding:2px 2px 2px 9px;border-radius:99px;background:var(--good-soft);color:var(--good);font-size:12.5px;font-weight:500}
+.chip .x{font-size:15px;padding:1px 6px}
 .logo-prev{max-height:64px;max-width:220px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px}
 </style>
 </head>
@@ -277,7 +279,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 window.addEventListener("pagehide",flush);
 
 /* ---------- Chemins d'accès ---------- */
-const scopeRoot=s=>s==="ent"?S.ent:s==="lib"?S.lib:S.p;
+const scopeRoot=s=>s==="ent"?S.ent:s==="lib"?S.lib:s==="imp"?S.imp:S.p;
 function getPath(o,path){ return String(path).split(".").reduce((a,k)=>a==null?undefined:a[k],o); }
 function setPath(o,path,v){ const ks=String(path).split("."); const last=ks.pop(); const t=ks.reduce((a,k)=>a[k],o); t[last]=v; }
 
@@ -361,12 +363,13 @@ function stepDone(p,k){
    ================================================================ */
 function render(){
   const nav=[["#/","Chantiers","home"],["#/biblio","Bibliothèque","biblio"],["#/entreprise","Entreprise","entreprise"]];
-  $("#nav").innerHTML=nav.map(([h,l,k])=>`<a href="${h}" class="${S.view===k||(k==="home"&&S.view==="project")?"on":""}">${l}</a>`).join("");
+  $("#nav").innerHTML=nav.map(([h,l,k])=>`<a href="${h}" class="${S.view===k||(k==="home"&&(S.view==="project"||S.view==="import"))?"on":""}">${l}</a>`).join("");
   let h="";
   if(S.view==="home") h=viewHome();
   else if(S.view==="project") h=viewProject();
   else if(S.view==="biblio") h=viewBiblio();
   else if(S.view==="entreprise") h=viewEntreprise();
+  else if(S.view==="import") h=viewImport();
   const ae=document.activeElement, fk=ae&&ae.dataset&&ae.dataset.k?{k:ae.dataset.k,s:ae.dataset.s||"p",a:ae.selectionStart,b:ae.selectionEnd}:null;
   $("#app").innerHTML=h;
   if(fk){ const n=document.querySelector(`[data-k="${CSS.escape(fk.k)}"][data-s="${fk.s}"]`); if(n){ n.focus({preventScroll:true}); try{ if(fk.a!=null) n.setSelectionRange(fk.a,fk.b); }catch(_){} } }
@@ -400,7 +403,7 @@ function viewHome(){
   const entOk=E.siret&&E.assureur&&E.police;
   return `<section class="stack">
     <div class="head"><div class="stack" style="gap:4px"><h1>Dossiers des ouvrages exécutés</h1><p class="muted">Préparez chaque DOE de chantier et sortez un PDF complet au nom de ${esc(E.nom||"MAGENCIA")} : page de garde, sommaire, attestations, fiches techniques, photos et garanties.</p></div>
-      <div class="row"><button class="btn pri" data-a="newp">Nouveau DOE</button>${up("Importer un projet",'data-up="import"',{accept:".json,application/json",multi:false})}</div></div>
+      <div class="row"><button class="btn pri" data-a="newimp">Depuis un devis ou une facture</button><button class="btn" data-a="newp">DOE vierge</button>${up("Importer un projet",'data-up="import"',{accept:".json,application/json",multi:false})}</div></div>
     ${entOk?"":`<div class="alert">La fiche entreprise est incomplète : le SIRET et l'assurance décennale apparaissent sur la page de garde, les attestations et les garanties. <a href="#/entreprise">Compléter la fiche</a></div>`}
     ${S.list.length?`<div class="plist">${S.list.map(cardProject).join("")}</div>`:`<div class="empty"><p style="font-size:15px;color:var(--ink);margin-bottom:6px">Aucun DOE pour l'instant.</p><p>Créez un premier dossier, puis suivez les étapes de la colonne de gauche.</p></div>`}
     <div class="card flat"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h3>Sauvegarde</h3><p class="hint">Les dossiers et les documents restent dans ce navigateur, sur cet appareil. Exportez une sauvegarde régulièrement pour les conserver ou les ouvrir sur un autre poste.</p><p class="hint" id="storage"></p></div>
@@ -476,7 +479,7 @@ function stepInter(){
 }
 function stepLots(){
   const p=S.p;
-  return `<div class="card flat"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h2>Lots et travaux</h2><p class="hint">Un lot par ouvrage ou corps d'état. Chaque lot donne une attestation de pose et un chapitre de fiches techniques.</p></div><button class="btn pri" data-a="addlot">Ajouter un lot</button></div></div>
+  return `<div class="card flat"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h2>Lots et travaux</h2><p class="hint">Un lot par ouvrage ou corps d'état. Chaque lot donne une attestation de pose et un chapitre de fiches techniques.</p></div><span class="row"><button class="btn" data-a="newimp" data-target="${p.id}">Importer un devis ou une facture</button><button class="btn pri" data-a="addlot">Ajouter un lot</button></span></div></div>
     ${p.lots.length?p.lots.map(lotCard).join(""):`<div class="empty">Aucun lot. Ajoutez par exemple « Cloisons et doublages », « Faux plafonds », « Peinture ».</div>`}`;
 }
 function lotCard(l,li){
@@ -665,6 +668,7 @@ document.addEventListener("change",async e=>{
   const files=[...el.files]; el.value=""; if(!files.length) return;
   const kind=el.dataset.up;
   try{
+    if(kind==="devis"){ await impFile(files[0]); return; }
     if(kind==="import"||kind==="restore"){ await importJSON(files[0],kind==="restore"); return; }
     setSaved("Import des fichiers…");
     if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -717,6 +721,12 @@ document.addEventListener("click",async e=>{
   else if(a==="seed"){ S.lib.push(...SEED.map(([nom,categorie,fabricant,reference,dtu,classement])=>({id:uid(),nom,categorie,fabricant,reference,dtu,classement,docs:[]}))); touch("lib"); render(); }
   else if(a==="rmentimg"){ S.ent[el.dataset.key]=null; touch("ent"); render(); }
   else if(a==="gen"){ await flush(); generate(); }
+  else if(a==="newimp"){ await flush(); S.imp={target:el.dataset.target||null}; location.hash="#/import"; }
+  else if(a==="imppaste"){ const t=$("#imp-paste").value; if(!t.trim()) return toast("Collez d'abord les lignes du devis");
+    try{ Object.assign(S.imp,analyseDevis(t,"Devis collé"),{fichier:"",err:""}); }catch(x){ S.imp.err=x.message; } render(); window.scrollTo(0,0); }
+  else if(a==="impreset"){ S.imp={target:S.imp.target}; render(); }
+  else if(a==="imprm"){ S.imp.lots[+el.dataset.li].mats.splice(+el.dataset.pi,1); render(); }
+  else if(a==="impok"){ await impCreate(); }
 });
 function parseLines(txt){
   const isNum=s=>/^-?\d[\d\s  .]*([,.]\d+)?$/.test(s);
@@ -731,6 +741,228 @@ function parseLines(txt){
     const unite=parts.find(s=>UNITS.test(s))||"";
     return {des,qte,unite:unite.replace(/^m2$/i,"m²").replace(/^m3$/i,"m³")};
   }).filter(r=>r.des&&!/^(total|sous-total|tva|montant)/i.test(r.des));
+}
+
+/* ================================================================
+   IMPORT D'UN DEVIS OU D'UNE FACTURE
+   PDF (texte), Excel ou CSV → informations du chantier + lots,
+   quantités et produits de la bibliothèque reconnus.
+   ================================================================ */
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const LIBS={pdfjs:["https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib"],xlsx:["https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","XLSX"]};
+function loadLib(k){ const [src,g]=LIBS[k]; if(window[g]) return Promise.resolve(window[g]);
+  return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=()=>window[g]?res(window[g]):rej(new Error("Lecteur non disponible")); s.onerror=()=>rej(new Error(`Impossible de charger le lecteur ${k==="xlsx"?"Excel":"PDF"} : vérifiez la connexion internet.`)); document.head.appendChild(s); }); }
+
+/* Fichier → texte, colonnes séparées par des tabulations */
+async function devisEnTexte(f){
+  const ext=(f.name.split(".").pop()||"").toLowerCase();
+  if(ext==="pdf"||f.type==="application/pdf"){
+    const lib=await loadLib("pdfjs");
+    lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise; const out=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const tc=await (await pdf.getPage(p)).getTextContent();
+      const items=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width}));
+      const lignes=[]; items.forEach(i=>{ const L=lignes.find(l=>Math.abs(l.y-i.y)<3); if(L) L.it.push(i); else lignes.push({y:i.y,it:[i]}); });
+      lignes.sort((a,b)=>b.y-a.y).forEach(l=>{ l.it.sort((a,b)=>a.x-b.x); let t="",fin=null;
+        l.it.forEach(i=>{ if(fin===null) t=i.s; else t+=(i.x-fin>9?"\t":" ")+i.s; fin=i.x+i.w; }); out.push(t); });
+    }
+    const txt=out.join("\n");
+    if(txt.replace(/\s/g,"").length<40) throw new Error("Ce PDF ne contient pas de texte lisible (document scanné ou photo). Utilisez le PDF produit par le logiciel de devis ou son export Excel.");
+    return txt;
+  }
+  if(ext==="xlsx"||ext==="xls"||ext==="ods"){
+    const X=await loadLib("xlsx"); const wb=X.read(await f.arrayBuffer(),{type:"array"});
+    return X.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]],{FS:"\t",blankrows:false});
+  }
+  return await f.text();
+}
+
+/* Lignes du devis → lots (sections) et lignes avec quantités */
+const RE_UNITE=/^(m²|m2|m³|m3|ml|m|u|un|unité|unite|ens|ensemble|ft|forfait|fft|kg|t|l|h|j|pce|pièce|piece|pm|lot|m\.l\.|mètre|metre)\.?$/i;
+const RE_NUM=/^\d+(\.\d+)*\.?$/;
+const nombre=s=>{ s=String(s||""); if(/€|%/.test(s)) return null; s=s.replace(/[\s  ]/g,"").replace(",","."); return s!==""&&!isNaN(s)?Number(s):null; };
+const RE_QU=/^(\d[\d\s.,]*)\s+(m²|m2|m³|m3|ml|m|u|un|ens|ft|forfait|fft|kg|t|l|h|j|pce|pm|lot)\.?$/i;
+function parseDevis(txt){
+  let rows=txt.split(/\r?\n/).map(r=>r.split(/\t|;/).map(x=>(x||"").trim()).flatMap(c=>{ const m=c.match(RE_QU); return m?[m[1].trim(),m[2]]:[c]; })).filter(r=>r.some(Boolean));
+  // PDF : « 2.1 Peinture … m² » dans une seule cellule → n°, désignation, unité séparés
+  rows=rows.map(r=>{ r=[...r];
+    const m=/^(\d+(?:\.\d+)+|\d+)\.?\s+([A-Za-zÀ-ÿ].*)$/.exec(r[0]||""); if(m&&r.length>1) r.splice(0,1,m[1],m[2]);
+    if(!r.some(c=>RE_UNITE.test(c))){ for(let k=0;k<r.length;k++){ const u=/^(.*[A-Za-zÀ-ÿ)].*?)\s+(m²|m2|m³|m3|ml|u|ens|ft|fft|forfait|kg|pce)\.?$/i.exec(r[k]); if(u&&r.slice(k+1).some(c=>nombre(c)!==null)){ r.splice(k,1,u[1],u[2]); break; } } }
+    return r; });
+  // PDF : désignation écrite au-dessus d'une ligne « n° | unité | quantité » sans texte → on les réunit
+  const sansTexte=r=>RE_NUM.test(r[0]||"")&&r.some(c=>RE_UNITE.test(c))&&!r.slice(1).some(c=>c&&nombre(c)===null&&!RE_UNITE.test(c)&&!/€|%/.test(c));
+  const texteSeul=r=>r.length===1&&!RE_NUM.test(r[0])&&nombre(r[0])===null&&!RE_UNITE.test(r[0]);
+  for(let i=1;i<rows.length;i++){ if(sansTexte(rows[i])&&texteSeul(rows[i-1])){ rows[i]=[rows[i][0],rows[i-1][0],...rows[i].slice(1)]; rows.splice(i-1,1); i--; } }
+  let map=null;
+  const hi=rows.findIndex(r=>r.some(c=>/d[ée]signation|libell[ée]|description/i.test(c)));
+  if(hi>=0&&hi<60){
+    const H=rows[hi].map(norm), f=re=>H.findIndex(c=>re.test(c));
+    map={n:f(/^(n°?|no|num|numero|ref|item|code|poste)$|^n[°o]/),des:f(/designation|libelle|description/),u:f(/^(u|unite|un|uv)$|unite/),q:f(/^(q|qte|quantite|qt)\.?$|quantite|qte/)};
+    if(map.des<0||map.q<0||map.u===map.q||rows[hi].length!==Math.max(...rows.slice(hi+1,hi+6).map(r=>r.length),0)) map=null;
+  }
+  const lots=[]; let cur=null,auto=0,last=null,fin=false;
+  const numerote=rows.filter(r=>RE_NUM.test(r[0]||"")).length>=3;
+  const PARASITE=/siret|r\.?c\.?s|capital|iban|bic\b|page\s*\d|t[ée]l\.?\s*:|www\.|@|net [àa] payer|bon pour accord|signature|conditions de|acompte|garantie d[ée]cennale|couverture :/i;
+  const FIN=/conditions g[ée]n[ée]rales|m[ée]thodes? de paiement|modalit[ée]s de (paiement|r[èe]glement)|conditions de (paiement|r[èe]glement)|bon pour accord|re[çc]u avant l.ex[ée]cution|mention manuscrite|\bcgv\b|date et signature|p[ée]nalit[ée]s de retard/i;
+  const ARGENT=/€|%|^\d[\d\s]*[.,]\d{2}$/;
+  rows.forEach((r,ri)=>{
+    if(fin) return;
+    if(hi>=0&&hi<60&&ri<=hi) return;
+    if(auto>0&&FIN.test(r.join(" "))){ fin=true; return; }
+    let n="",des="",u="",q=null;
+    if(map){ n=map.n>=0?r[map.n]||"":""; des=r[map.des]||""; u=map.u>=0?r[map.u]||"":""; q=map.q>=0?nombre(r[map.q]):null; }
+    else {
+      const cells=r.map((c,k)=>({c,k}));
+      const num=cells.find(x=>RE_NUM.test(x.c)&&x.k===0);
+      const texts=cells.filter(x=>x.c&&nombre(x.c)===null&&!ARGENT.test(x.c)&&!RE_UNITE.test(x.c)&&x!==num);
+      const d=texts.sort((a,b)=>b.c.length-a.c.length)[0];
+      if(!d){ if(num&&!cells.some(x=>RE_UNITE.test(x.c))){ cur={numero:num.c.replace(/\.$/,""),designation:"Lot "+num.c.replace(/\.$/,""),lignes:[]}; lots.push(cur); last=null; } return; }
+      des=d.c; n=num?num.c:"";
+      const uc=cells.find(x=>RE_UNITE.test(x.c)); u=uc?uc.c:"";
+      const nums=cells.filter(x=>x!==num&&x.k>d.k&&nombre(x.c)!==null);
+      q=nums.length?nombre(nums[0].c):null;
+    }
+    if(!des||/^(total|sous-total|sous total|montant|tva|net a payer|designation|report)/i.test(norm(des))||PARASITE.test(r.join(" "))) return;
+    const estTitre=!u&&q===null;
+    if(estTitre&&numerote&&!n&&last){ if(last.des.length+des.length<350) last.des+=" "+des; return; }
+    if(estTitre&&!n&&cur&&/^Lot \d/.test(cur.designation)&&!cur.lignes.length){ cur.designation=des; return; }
+    if(estTitre){ cur={numero:(n||String(lots.length+1)).replace(/\.$/,""),designation:des,lignes:[]}; lots.push(cur); last=null; return; }
+    if(!cur){ cur={numero:"1",designation:"Travaux",lignes:[]}; lots.push(cur); }
+    auto++;
+    last={des,unite:u.replace(/^m2$/i,"m²").replace(/^m3$/i,"m³").replace(/\.$/,""),qte:q,on:true};
+    cur.lignes.push(last);
+  });
+  return lots.filter(l=>l.lignes.length);
+}
+
+/* En-tête du document : type, numéro, date, client, chantier, objet, montant HT */
+function extractInfo(txt,fileName){
+  const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const head=lines.slice(0,40).join(" ");
+  const iD=head.search(/\bdevis\b/i), iF=head.search(/\bfacture\b/i);
+  const kind=iF>=0&&(iD<0||iF<iD)?"facture":"devis";
+  const own=[S.ent.nom,S.ent.siret&&S.ent.siret.replace(/\s/g,"").slice(0,9)].filter(Boolean).map(norm);
+  const isOwn=l=>own.some(o=>norm(l).replace(/\s/g,"").includes(o.replace(/\s/g,"")));
+  const clean=v=>String(v||"").split("\t")[0].replace(/^[\s:–-]+/,"").trim();
+  const seg=(l,j)=>{ const g=String(l||"").split("\t").map(x=>x.trim()); return clean(g.length>j?g[j]:g[g.length-1]); };
+  const after=re=>{ for(let i=0;i<lines.length&&i<80;i++){ const g=lines[i].split("\t"); const j=g.findIndex(x=>re.test(x.trim())); if(j<0) continue;
+      const t=g[j].trim(), m=re.exec(t); let v=clean(t.slice(m.index+m[0].length)); let next=seg(lines[i+1],j);
+      if(!v&&next&&!isOwn(next)){ v=next; next=seg(lines[i+2],j); }
+      if(v&&!isOwn(v)&&!/\bsiret\b|\bsiren\b|\bt[ée]l\b|@/i.test(v)) return {v,next}; } return null; };
+  const info={kind,numero:"",date:"",moa:"",nom:"",objet:"",adresse:"",cp:"",ville:"",montantHT:""};
+  const mn=/\b(?:devis|facture)\s*(?:n[°o]\.?|num[ée]ro|#)?\s*:?\s*([A-Z]{0,6}[-_\/]?\d[\w\-\/]*)/i.exec(head); if(mn) info.numero=mn[1];
+  const md=/\b(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})\b/.exec(head); if(md) info.date=`${md[3]}-${md[2].padStart(2,"0")}-${md[1].padStart(2,"0")}`;
+  const cl=after(/^(?:client|ma[îi]tre d.ouvrage|destinataire|factur[ée] [àa]|adress[ée] [àa]|à l.attention de)\s*:?/i); if(cl) info.moa=cl.v;
+  const ch=after(/(?:adresse (?:du |de )?chantier|adresse des travaux|adresse d.intervention|lieu (?:des travaux|d.intervention|du chantier)|^chantier|^site)\s*:?/i);
+  if(ch){ const cpre=/^(.*?)[,\s]*\b(\d{5})\s+([^\d,\t]{2,40})$/; let m=cpre.exec(ch.v);
+    if(m){ info.adresse=m[1].trim(); info.cp=m[2]; info.ville=m[3].trim(); }
+    else { info.adresse=ch.v; const m2=/^(\d{5})\s+(.{2,40})$/.exec(ch.next||""); if(m2){ info.cp=m2[1]; info.ville=m2[2].trim(); } } }
+  const ob=after(/^(?:objet|intitul[ée]|projet|r[ée]f[ée]rence(?: chantier)?|d[ée]signation des travaux|nature des travaux)\s*:/i); if(ob) info.objet=ob.v;
+  const amt=l=>{ const g=String(l||"").split("\t").map(x=>x.replace(/€|eur(os)?/gi,"").trim()).filter(Boolean);
+    for(let k=g.length-1;k>=0;k--){ const v=nombre(g[k]); if(v!=null&&v>0) return v; const m=/(\d{1,3}(?:[\s\u202f\u00a0.]\d{3})*,\d{2})$/.exec(g[k]); if(m) return nombre(m[1].replace(/\./g,"")); } return null; };
+  const seul=l=>l&&/^[\d\s\u202f\u00a0.,€]+$/.test(l)&&amt(l);
+  lines.forEach((l,i)=>{ const t=l.replace(/h\.?\s*t\.?/i,"");
+    if(/(total|montant)\b.*\bh\.?\s*t\.?(?![a-z])/i.test(l)&&!/sous[- ]total|tva|ttc|acompte|d[ée]j[àa] factur/i.test(t)){ const v=amt(l.replace(/^.*?h\.?\s*t\.?/i,""))||seul(lines[i-1])||seul(lines[i+1]); if(v) info.montantHT=String(v).replace(".",","); } });
+  info.nom=info.objet||(info.moa?`${info.moa}${info.ville?" – "+info.ville:""}`:fileName.replace(/\.[^.]+$/,"").replace(/[_]+/g," "));
+  return info;
+}
+
+/* Rapprochement ligne du devis → produit de la bibliothèque */
+const VIDES=new Set(["de","du","des","la","le","les","et","en","a","au","aux","pour","sur","avec","type","dim","y","compris","l","d","un","une","standard"]);
+const motsN=s=>norm(s).replace(/\([^)]*\)/g," ").replace(/[^a-z0-9²]+/g," ").trim().split(/\s+/).filter(w=>w&&!VIDES.has(w)).map(w=>w.length>3?w.replace(/(s|x)$/,""):w);
+function prestation(des){ const d=norm(des);
+  return /^(demolition|depose|curage|nettoyage|installation de chantier|evacuation|manutention|benne|protection|location|participation|frais|releve|reprise|dimensions?\b|localisation|main d.oeuvre|deplacement)/.test(d)
+    ||/extincteur|plan d.?evacuation|signaletique|registre de securite|consignes? de securite|plan de prevention|dossier|etude|diagnostic|reception|nettoyage|deplacement/.test(d); }
+function matchProduit(des){
+  if(prestation(des)||!S.lib.length) return null;
+  const D=" "+motsN(des).join(" ")+" ";
+  let best=null,score=0,ex=false;
+  for(const p of S.lib){
+    if(p.reference&&p.reference.length>=3&&D.includes(" "+motsN(p.reference).join(" ")+" ")) return p;
+    const W=motsN(p.nom); let top=0;
+    for(let a=0;a<W.length;a++) for(let b=a+2;b<=W.length;b++){ if(D.includes(" "+W.slice(a,b).join(" ")+" ")) top=Math.max(top,b-a); }
+    if(W.length===1&&W[0].length>4&&D.includes(" "+W[0]+" ")) top=Math.max(top,2);
+    if(top>=2){ if(top>score){ score=top; best=p; ex=false; } else if(top===score) ex=true; }
+  }
+  return ex?null:best;
+}
+
+function analyseDevis(txt,fileName){
+  const lots=parseDevis(txt);
+  if(!lots.length) throw new Error("Aucune ligne de travaux reconnue dans ce document. Essayez l'export Excel du devis, ou collez les lignes dans la zone de texte.");
+  const info=extractInfo(txt,fileName);
+  lots.forEach(l=>{ l.on=true; l.mats=[]; l.lignes.forEach(x=>{ const p=matchProduit(x.des); x.prod=p?p.id:null; if(p&&!l.mats.includes(p.id)) l.mats.push(p.id); }); });
+  return {info,lots};
+}
+async function impFile(f){
+  const I=S.imp; I.busy=true; I.err=""; render();
+  try{ const txt=await devisEnTexte(f); Object.assign(I,analyseDevis(txt,f.name),{fichier:f.name}); }
+  catch(e){ console.error(e); I.err=e.message||String(e); }
+  I.busy=false; render(); window.scrollTo(0,0);
+}
+function viewImport(){
+  const I=S.imp, back=I&&I.target?`#/p/${I.target}/lots`:"#/";
+  if(!I) return `<div class="empty">Aucun import en cours. <a href="#/">Retour aux chantiers</a></div>`;
+  const titre=I.target?"Ajouter les lots d'un devis ou d'une facture":"Nouveau DOE depuis un devis ou une facture";
+  if(!I.lots) return `<section class="stack">
+    <div class="ptitle"><a class="link" href="${back}">← Retour</a><h1>${titre}</h1><p class="muted">Le document est lu dans le navigateur. L'app reprend le client, l'adresse du chantier et le montant HT, crée un lot par section avec ses quantités et relie les produits de la bibliothèque. Vous vérifiez tout avant la création.</p></div>
+    <div class="card"><h2>Choisir le document</h2><p class="hint">PDF produit par le logiciel de devis ou de facturation (pas un scan), Excel (.xlsx, .xls) ou CSV.</p>
+      <div class="row">${up(I.busy?"Lecture en cours…":"Choisir un devis ou une facture",'data-up="devis"'+(I.busy?" disabled":""),{accept:".pdf,.xlsx,.xls,.ods,.csv,.txt,application/pdf",multi:false,cls:"pri"})}</div>
+      ${I.err?`<div class="alert bad">${esc(I.err)}</div>`:""}</div>
+    <div class="card"><h2>Ou coller le contenu</h2><p class="hint">Sélectionnez les lignes du devis dans Excel ou dans le PDF, copiez-les et collez-les ici. Gardez la ligne d'en-tête (Désignation, Quantité, Unité) si possible.</p>
+      <textarea id="imp-paste" rows="8" placeholder="Désignation\tUnité\tQuantité\tPrix unitaire\tTotal"></textarea><div><button class="btn" data-a="imppaste">Analyser</button></div></div>
+  </section>`;
+  const on=I.lots.filter(l=>l.on), nL=on.reduce((a,l)=>a+l.lignes.filter(x=>x.on).length,0), nP=new Set(on.flatMap(l=>l.mats)).size;
+  const sansProd=on.reduce((a,l)=>a+l.lignes.filter(x=>x.on&&!x.prod&&!prestation(x.des)).length,0);
+  const fi2=(label,k,o={})=>fi(label,k,{...o,s:"imp"});
+  return `<section class="stack">
+    <div class="head"><div class="ptitle"><a class="link" href="${back}">← Retour</a><h1>Vérifier l'import</h1><p class="muted">${esc(I.fichier||"Texte collé")} · ${I.info.kind==="facture"?"facture":"devis"} · ${I.lots.length} section${I.lots.length>1?"s":""} reconnue${I.lots.length>1?"s":""}</p></div>
+      <div class="row"><button class="btn" data-a="impreset">Changer de document</button><button class="btn pri" data-a="impok" ${on.length?"":"disabled"}>${I.target?"Ajouter au DOE":"Créer le DOE"}</button></div></div>
+    <div class="card"><h2>Informations du chantier</h2><p class="hint">Repérées dans l'en-tête du document : corrigez si besoin.${I.target?" Seuls les champs encore vides du DOE seront remplis.":""}</p>
+      <div class="grid">
+        ${I.target?"":fi2("Nom de l'opération","info.nom",{cls:"full"})}
+        ${fi2("Maître d'ouvrage (client)","info.moa")}${fi2("Désignation des travaux","info.objet")}
+        ${fi2("Adresse du chantier","info.adresse",{cls:"full"})}${fi2("Code postal","info.cp")}${fi2("Ville","info.ville")}
+        ${sel("Type de document","info.kind",[["devis","Devis"],["facture","Facture"]],{s:"imp"})}${fi2("N° du document","info.numero")}${fi2("Date du document","info.date",{type:"date"})}${fi2("Montant total HT (€)","info.montantHT",{attrs:'inputmode="decimal"'})}
+      </div></div>
+    <div class="card flat"><div class="row" style="justify-content:space-between"><b>${on.length} lot${on.length>1?"s":""} · ${nL} ligne${nL>1?"s":""} · ${nP} produit${nP>1?"s":""} de la bibliothèque</b>
+      ${sansProd?`<span class="hint">${sansProd} ligne${sansProd>1?"s":""} sans produit reconnu : vous pourrez ajouter leurs matériaux et fiches dans l'étape Lots.</span>`:""}</div></div>
+    ${I.lots.map((l,li)=>`<div class="card" style="${l.on?"":"opacity:.6"}">
+      <div class="row" style="gap:10px"><label class="c"><input type="checkbox" data-k="lots.${li}.on" data-s="imp" data-rr ${l.on?"checked":""}> Importer</label>
+        <input data-k="lots.${li}.numero" data-s="imp" value="${esc(l.numero)}" aria-label="N° du lot" style="width:70px">
+        <input data-k="lots.${li}.designation" data-s="imp" value="${esc(l.designation)}" aria-label="Désignation du lot" style="flex:1;min-width:180px"></div>
+      ${l.on?`<div class="tscroll"><table class="prev"><thead><tr><th style="width:34px"></th><th>Désignation</th><th style="text-align:right">Quantité</th><th>Unité</th><th>Produit reconnu</th></tr></thead><tbody>
+        ${l.lignes.map((x,xi)=>`<tr style="${x.on?"":"opacity:.5"}"><td><input type="checkbox" data-k="lots.${li}.lignes.${xi}.on" data-s="imp" data-rr ${x.on?"checked":""} aria-label="Garder la ligne"></td><td>${esc(x.des)}</td><td class="mono" style="text-align:right">${x.qte==null?"":esc(String(x.qte).replace(".",","))}</td><td>${esc(x.unite)}</td><td>${x.prod&&prod(x.prod)?`<span class="libtag">${esc(prod(x.prod).nom)}</span>`:`<span class="hint">—</span>`}</td></tr>`).join("")}
+      </tbody></table></div>
+      ${l.mats.length?`<div class="row"><span class="hint">Matériaux ajoutés au lot :</span>${l.mats.map((id,pi)=>prod(id)?`<span class="chip">${esc(prod(id).nom)}<button class="x" data-a="imprm" data-li="${li}" data-pi="${pi}" aria-label="Ne pas ajouter ce matériau">×</button></span>`:"").join("")}</div>`:""}`:""}
+    </div>`).join("")}
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" data-a="impok" ${on.length?"":"disabled"}>${I.target?"Ajouter au DOE":"Créer le DOE"}</button></div>
+  </section>`;
+}
+async function impCreate(){
+  const I=S.imp, inf=I.info;
+  const p=I.target?(S.p&&S.p.id===I.target?S.p:await DB.get("projects",I.target)):newProject();
+  const o=p.op, setIf=(k,v)=>{ if(v&&!String(o[k]||"").trim()) o[k]=v; };
+  setIf("nom",inf.nom); setIf("objet",inf.objet); setIf("moa",inf.moa); setIf("adresse",inf.adresse); setIf("cp",inf.cp); setIf("ville",inf.ville);
+  if(num(inf.montantHT)!=null) setIf("montantHT",String(num(inf.montantHT)).replace(".",","));
+  const ref=`${inf.kind==="facture"?"Facture":"Devis"}${inf.numero?" n° "+inf.numero:""}${inf.date?" du "+frDate(inf.date):""}`;
+  if(!String(o.marche||"").includes(ref)) o.marche=[o.marche,ref].filter(Boolean).join(" ; ");
+  if(inf.kind==="facture"&&inf.date) setIf("dateFin",inf.date);
+  const moa=p.intervenants.find(x=>/ma[iî]tre d.ouvrage/i.test(x.role)); if(moa&&!moa.societe&&o.moa) moa.societe=o.moa;
+  let n=p.lots.length, added=0;
+  for(const L of I.lots.filter(l=>l.on)){
+    const l=newLot(++n); l.numero=/^\d+$/.test(L.numero)?L.numero.padStart(2,"0"):L.numero; l.designation=L.designation;
+    if(p.lots.some(x=>x.numero===l.numero)) l.numero=String(n).padStart(2,"0");
+    l.travaux=L.lignes.filter(x=>x.on).map(x=>({des:x.des,qte:x.qte==null?"":String(x.qte).replace(".",","),unite:x.unite}));
+    const prods=L.mats.map(prod).filter(Boolean);
+    l.materiaux=prods.map(pr=>({id:uid(),productId:pr.id,nom:pr.nom,fabricant:pr.fabricant,reference:pr.reference,localisation:"",classement:pr.classement||"",docs:[]}));
+    l.normes=[...new Set(prods.flatMap(pr=>String(pr.dtu||"").split(/\s*[\/;]\s*/)).filter(Boolean))].join(" ; ");
+    p.lots.push(l); added++;
+  }
+  await DB.put("projects",p); if(S.p&&S.p.id===p.id) S.p=p;
+  S.imp=null; location.hash=`#/p/${p.id}/${I.target?"lots":"chantier"}`;
+  toast(`${added} lot${added>1?"s":""} importé${added>1?"s":""} depuis ${inf.kind==="facture"?"la facture":"le devis"}`);
 }
 
 /* ---------- Export / import ---------- */
@@ -771,6 +1003,7 @@ async function route(){
     S.view="project"; S.step=STEPS.some(s=>s[0]===parts[2])?parts[2]:"chantier";
   } else if(parts[0]==="biblio"){ S.view="biblio"; }
   else if(parts[0]==="entreprise"){ S.view="entreprise"; }
+  else if(parts[0]==="import"){ if(!S.imp){ location.hash="#/"; return; } S.view="import"; }
   else { S.view="home"; S.p=null; await loadList(); }
   render(); if(prevView!==S.view||prevStep!==S.step) window.scrollTo(0,0);
   if(S.view==="home") showStorage();
