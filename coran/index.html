@@ -160,6 +160,26 @@ select.btn{appearance:none;padding-right:14px}
 .pager{display:flex;gap:8px;justify-content:space-between;margin-bottom:12px}
 .pager .btn{flex:1}
 .fs{display:flex;gap:6px;align-items:center;margin-left:auto}
+.ptnext{padding:18px 16px;text-align:center;background:var(--accent);color:var(--accent-ink);border-color:transparent;margin-bottom:12px}
+.ptnext small{opacity:.85;font-size:13px}
+.ptnext .big{font-family:var(--f-title);font-size:30px;font-weight:700;line-height:1.2;margin:4px 0}
+.ptnext .cd{font-variant-numeric:tabular-nums;font-weight:600}
+.ptrow{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.ptrow:last-child{border-bottom:0}
+.ptrow .nm{flex:1;font-weight:600}
+.ptrow .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.ptrow .ar2{font-family:var(--f-ar);font-size:20px;color:var(--muted)}
+.ptrow .tm{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;min-width:56px;text-align:right}
+.ptrow.next{background:var(--accent-soft)}
+.ptrow.next .nm,.ptrow.next .tm{color:var(--accent)}
+.ptrow.past{opacity:.55}
+.ptweek{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.ptweek th,.ptweek td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.ptweek th{color:var(--muted);font-weight:600;font-size:11.5px}
+.ptweek td:first-child,.ptweek th:first-child{text-align:left;padding-left:12px}
+.ptweek tr.today td{color:var(--accent);font-weight:700}
+.loc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.loc input{flex:1 1 140px;min-width:0;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 12px;font:inherit}
 .note{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
 @media (max-width:420px){.ayah .ar{font-size:25px}.memo .ar{font-size:28px}.stat b{font-size:19px}}
 </style>
@@ -168,6 +188,7 @@ select.btn{appearance:none;padding-right:14px}
 <header class="top"><div class="wrap">
   <a class="iconbtn" id="back" href="#/" aria-label="Retour" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
   <div class="brand" id="title">Apprendre le Coran</div>
+  <a class="iconbtn" href="#/reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>
   <button class="iconbtn" id="themeBtn" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
 </div></header>
 
@@ -184,7 +205,7 @@ select.btn{appearance:none;padding-right:14px}
   <a href="#/coran" data-t="coran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5z"/><path d="M12 7v12"/></svg>Lire</a>
   <a href="#/sourates" data-t="sourates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>Sourates</a>
   <a href="#/revision" data-t="revision"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Révision<span class="dot" id="dueDot" style="display:none"></span></a>
-  <a href="#/reglages" data-t="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Réglages</a>
+  <a href="#/priere" data-t="priere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 2.5-5 5-5 8h10c0-3-2-5.5-5-8z"/><path d="M5 21V11h14v10"/><path d="M10 21v-4a2 2 0 014 0v4"/><path d="M3 21h18"/></svg>Prière</a>
 </div></nav>
 
 <div class="toast" id="toast"></div>
@@ -212,7 +233,7 @@ const LS = {
   get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,fs:30};
+const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,fs:30,pt:null,ptMethod:12,ptSchool:0};
 let S = Object.assign({}, DEF_SETTINGS, LS.get("coran.settings",{}));
 let P = Object.assign({mem:{},log:{},last:null,read:null,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
 const saveS=()=>LS.set("coran.settings",S), saveP=()=>LS.set("coran.progress",P);
@@ -292,6 +313,7 @@ async function render(){
   if(r.v==="home")return viewHome(app);
   if(r.v==="sourates")return viewList(app);
   if(r.v==="reglages")return viewSettings(app);
+  if(r.v==="priere"){app.innerHTML=loading();return viewPrayer(app,id)}
   if(r.v==="coran"){
     let n=r.s||(P.read&&P.read.s)||1;if(n<1||n>114)n=1;
     const at=r.s?(r.m!=="lire"?+r.m:0):(P.read&&P.read.a)||0;
@@ -321,6 +343,7 @@ function surahHead(n,mode){const s=SURAHS[n-1],m=memCount(n);return `<div class=
 function firstUnmem(n){for(let a=1;a<=SURAHS[n-1].count;a++)if(!P.mem[n+":"+a])return a;return 1}
 
 function viewHome(app){
+  setTimeout(()=>homePrayer(),0);
   const st=streak(),tot=memCount(),due=dueList().length,t=P.log[today()]||{},nw=t.new||0;
   const last=P.last&&SURAHS[P.last.s-1];
   const days=[];for(let i=6;i>=0;i--){const d=addDays(today(),-i),l=P.log[d]||{};days.push({d,v:(l.new||0)+(l.rev||0)+(l.quiz||0)})}
@@ -328,6 +351,7 @@ function viewHome(app){
   const starts=[1,112,113,114,108,103,97];
   app.innerHTML=`
   <h1>Salam 👋</h1><div class="muted">Un peu chaque jour, c'est la clé de la mémorisation.</div>
+  <div id="homePt"></div>
   <div class="stats">
     <div class="card stat"><b>${st}</b><span>jour${st>1?"s":""} de suite</span></div>
     <div class="card stat"><b>${tot}</b><span>versets mémorisés</span></div>
@@ -371,6 +395,86 @@ function viewRead(app,n,d){
   $("#tgTr").onclick=()=>{S.translit=!S.translit;saveS();viewRead(app,n,d)};
   $("#tgFr").onclick=()=>{S.trans=!S.trans;saveS();viewRead(app,n,d)};
   app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const x=d[+b.dataset.play-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],S.repeat)});
+}
+
+/* ---------- Horaires de prière ---------- */
+const PT_API="https://api.aladhan.com/v1";
+const PRAYERS=[["Fajr","Fajr","Sobh","الفجر"],["Sunrise","Chourouq","Lever du soleil","الشروق"],["Dhuhr","Dhohr","","الظهر"],["Asr","Asr","","العصر"],["Maghrib","Maghrib","","المغرب"],["Isha","Icha","","العشاء"]];
+const PT_METHODS=[[12,"UOIF – France (12°)"],[3,"Ligue islamique mondiale"],[4,"Umm al-Qura (La Mecque)"],[5,"Égypte"],[21,"Maroc"],[19,"Algérie"],[18,"Tunisie"],[13,"Diyanet (Turquie)"],[2,"ISNA (Amérique du Nord)"]];
+const ddmmyyyy=iso=>iso.split("-").reverse().join("-");
+const hm=t=>String(t||"").replace(/\s*\(.*\)\s*/,"").trim();
+const toMin=t=>{const[h,m]=hm(t).split(":").map(Number);return h*60+m};
+function ptKey(y,m){const L=S.pt;const loc=L.mode==="geo"?`${L.lat.toFixed(3)},${L.lng.toFixed(3)}`:`${L.city}|${L.country}`;return `coran.pt.${loc}.${S.ptMethod}.${S.ptSchool}.${y}-${m}`}
+async function ptMonth(y,m){
+  const k=ptKey(y,m);const c=LS.get(k,null);if(c)return c;
+  const L=S.pt,q=`method=${S.ptMethod}&school=${S.ptSchool}`;
+  const url=L.mode==="geo"?`${PT_API}/calendar/${y}/${m}?latitude=${L.lat}&longitude=${L.lng}&${q}`:`${PT_API}/calendarByCity/${y}/${m}?city=${encodeURIComponent(L.city)}&country=${encodeURIComponent(L.country)}&${q}`;
+  const d=await getJSON(url);
+  const days=d.map(x=>({date:x.date.gregorian.date,t:Object.fromEntries(PRAYERS.map(([k])=>[k,hm(x.timings[k])])),hj:x.date.hijri?{d:+x.date.hijri.day,m:x.date.hijri.month.number,ar:x.date.hijri.month.ar,y:x.date.hijri.year}:null,tz:x.meta&&x.meta.timezone}));
+  try{const pre=k.slice(0,k.lastIndexOf(".")+1),[cy,cm]=today().split("-").map(Number),old=[];
+    for(let i=0;i<localStorage.length;i++){const kk=localStorage.key(i);if(!kk||!kk.startsWith("coran.pt."))continue;const[yy,mm]=kk.slice(kk.lastIndexOf(".")+1).split("-").map(Number);if(!kk.startsWith(pre)||yy*12+mm<cy*12+cm)old.push(kk)}
+    old.forEach(kk=>localStorage.removeItem(kk))}catch(e){}
+  LS.set(k,days);return days;
+}
+async function ptDays(n){ // aujourd'hui + n-1 jours suivants
+  const out=[];let iso=today();
+  for(let i=0;i<n;i++){const[y,m]=iso.split("-").map(Number);let month;try{month=await ptMonth(y,m)}catch(e){if(i===0)throw e;break}
+    const day=month.find(x=>x.date===ddmmyyyy(iso));if(day)out.push(Object.assign({iso},day));iso=addDays(iso,1)}
+  return out;
+}
+const HIJRI_FR=["Mouharram","Safar","Rabi' al-awwal","Rabi' ath-thani","Joumada al-oula","Joumada ath-thania","Rajab","Cha'bane","Ramadan","Chawwal","Dhou al-qi'da","Dhou al-hijja"];
+function nextPrayer(days){
+  const now=new Date(),cur=now.getHours()*60+now.getMinutes();
+  for(const [k,f] of PRAYERS){if(k==="Sunrise")continue;const m=toMin(days[0].t[k]);if(m>cur)return{k,name:f,at:days[0].t[k],mins:m-cur,today:true}}
+  if(days[1]){const m=toMin(days[1].t.Fajr);return{k:"Fajr",name:"Fajr",at:days[1].t.Fajr,mins:24*60-cur+m,today:false}}
+  return null;
+}
+const fmtCd=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`:`${m} min`;
+async function homePrayer(){
+  const el=$("#homePt");if(!el||!S.pt)return;
+  let days;try{days=await ptDays(2)}catch(e){return}
+  if(!days.length||!document.contains(el))return;const nx=nextPrayer(days);if(!nx)return;
+  el.innerHTML=`<a class="card cta" href="#/priere" style="margin:14px 0 0"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>${nx.name} à ${nx.at}</strong><small>dans ${fmtCd(nx.mins)} · ${esc(S.pt.label)}</small></div></a>`;
+}
+let ptTimer=null;
+function locForm(){return `<div class="loc"><button class="btn primary" id="ptGeo">📍 Utiliser ma position</button></div>
+  <div class="loc"><input id="ptCity" placeholder="Ville (ex. Paris)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.city:"")}"><input id="ptCountry" placeholder="Pays (ex. France)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.country:"")}"><button class="btn" id="ptCityBtn">Valider</button></div>`}
+function bindLoc(app){
+  $("#ptGeo").onclick=()=>{if(!navigator.geolocation){toast("Géolocalisation indisponible");return}toast("Recherche de ta position…");
+    navigator.geolocation.getCurrentPosition(p=>{S.pt={mode:"geo",lat:p.coords.latitude,lng:p.coords.longitude,label:"Ma position"};saveS();render()},()=>toast("Position refusée : entre ta ville"),{timeout:15000,maximumAge:3600000})};
+  $("#ptCityBtn").onclick=()=>{const c=$("#ptCity").value.trim(),k=$("#ptCountry").value.trim();if(!c||!k){toast("Entre la ville et le pays");return}S.pt={mode:"city",city:c,country:k,label:c};saveS();render()};
+}
+async function viewPrayer(app,id){
+  clearInterval(ptTimer);
+  if(!S.pt){app.innerHTML=`<h1>Horaires de prière</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 0">Les horaires dépendent de ta ville. Ta position reste sur cet appareil.</p>${locForm()}</div>`;bindLoc(app);return}
+  let days;try{days=await ptDays(7)}catch(e){if(id!==renderId)return;app.innerHTML=`<h1>Horaires de prière</h1><div class="err" style="margin-top:14px"><b>Impossible de charger les horaires.</b><br>Vérifie ta connexion, ou le nom de la ville et du pays.<br><small>${esc(e.message||e)}</small><br><br><button class="btn sm" onclick="render()">Réessayer</button></div><div class="card pad" style="margin-top:12px"><h2>Changer de lieu</h2>${locForm()}</div>`;bindLoc(app);return}
+  if(id!==renderId)return;
+  if(!days.length){app.innerHTML='<div class="err">Aucun horaire trouvé pour aujourd\'hui.</div>';return}
+  const d0=days[0],hj=d0.hj;
+  const draw=()=>{
+    if(route().v!=="priere"){clearInterval(ptTimer);return}
+    if(days[0].iso!==today())return render();
+    const nx=nextPrayer(days),now=new Date(),cur=now.getHours()*60+now.getMinutes();
+    const dateFr=now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    app.innerHTML=`<h1>Horaires de prière</h1>
+    <div class="muted">${esc(dateFr.charAt(0).toUpperCase()+dateFr.slice(1))}${hj?` · ${hj.d} ${HIJRI_FR[hj.m-1]} ${esc(hj.y)}`:""}</div>
+    <div class="muted" style="font-size:13px">📍 ${esc(S.pt.label)}${d0.tz?` · ${esc(d0.tz)}`:""}</div>
+    ${nx?`<div class="card ptnext" style="margin-top:14px"><small>Prochaine prière</small><div class="big">${nx.name} · ${nx.at}</div><div class="cd">dans ${fmtCd(nx.mins)}${nx.today?"":" (demain)"}</div></div>`:'<div style="height:14px"></div>'}
+    <div class="card" style="overflow:hidden;margin-bottom:12px">${PRAYERS.map(([k,f,sub,ar])=>{const m=toMin(d0.t[k]);const cls=nx&&nx.today&&nx.k===k?"next":(m<=cur?"past":"");return `<div class="ptrow ${cls}"><span class="nm">${f}${sub?`<small>${sub}</small>`:""}</span><span class="ar2">${ar}</span><span class="tm">${d0.t[k]}</span></div>`}).join("")}</div>
+    ${days.length>1?`<div class="card" style="overflow-x:auto;margin-bottom:12px"><table class="ptweek"><tr><th>Jour</th>${PRAYERS.map(p=>`<th>${p[0]==="Sunrise"?"Chour.":p[1]}</th>`).join("")}</tr>${days.map((x,i)=>`<tr class="${i===0?"today":""}"><td>${new Date(x.iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</td>${PRAYERS.map(([k])=>`<td>${x.t[k]}</td>`).join("")}</tr>`).join("")}</table></div>`:""}
+    <div class="card pad settings">
+      <label>Méthode de calcul<select id="ptM">${PT_METHODS.map(([v,l])=>`<option value="${v}" ${S.ptMethod===v?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>Asr<select id="ptS"><option value="0" ${S.ptSchool===0?"selected":""}>Standard (Chafi'i, Maliki, Hanbali)</option><option value="1" ${S.ptSchool===1?"selected":""}>Hanafi</option></select></label>
+      <label><span>Lieu : ${esc(S.pt.label)}</span><button class="btn sm" id="ptChange">Changer</button></label>
+    </div>
+    <div id="ptLoc"></div>
+    <p class="note">Horaires calculés par aladhan.com. Ils peuvent différer de quelques minutes de ceux de ta mosquée : en cas de doute, suis le calendrier de ta mosquée.</p>`;
+    $("#ptM").onchange=e=>{S.ptMethod=+e.target.value;saveS();render()};
+    $("#ptS").onchange=e=>{S.ptSchool=+e.target.value;saveS();render()};
+    $("#ptChange").onclick=()=>{$("#ptLoc").innerHTML=`<div class="card pad" style="margin-top:12px"><h2>Changer de lieu</h2>${locForm()}</div>`;bindLoc(app);$("#ptChange").disabled=true};
+  };
+  draw();
+  ptTimer=setInterval(()=>{if(route().v!=="priere")return clearInterval(ptTimer);const l=$("#ptLoc");if(l&&l.innerHTML)return;draw()},30000);
 }
 
 let readObs=null;
