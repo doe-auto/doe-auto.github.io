@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MAGENCIA DOE</title>
+<meta name="description" content="Générateur de Dossiers des Ouvrages Exécutés (DOE) professionnels pour MAGENCIA.">
+<meta name="theme-color" content="#1a3f8f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+:root{
+  --bg:#edf0f5;--panel:#fff;--sunk:#f5f7fa;--ink:#141c2b;--muted:#5b6679;--line:#d3dae5;
+  --accent:#1a3f8f;--accent-ink:#fff;--accent-soft:#e4eaf7;
+  --good:#17754a;--good-soft:#dff3e8;--warn:#94600a;--warn-soft:#fbeed2;--bad:#b3261e;--bad-soft:#fbe4e2;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151f;--panel:#182030;--sunk:#141b28;--ink:#e8edf5;--muted:#9aa7bb;--line:#2c374a;
+  --accent:#8fb0f0;--accent-ink:#0d1420;--accent-soft:#1f2f4e;
+  --good:#63cf9b;--good-soft:#17382a;--warn:#e7b65c;--warn-soft:#3a2d12;--bad:#f39a93;--bad-soft:#431f1d;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151f;--panel:#182030;--sunk:#141b28;--ink:#e8edf5;--muted:#9aa7bb;--line:#2c374a;
+  --accent:#8fb0f0;--accent-ink:#0d1420;--accent-soft:#1f2f4e;
+  --good:#63cf9b;--good-soft:#17382a;--warn:#e7b65c;--warn-soft:#3a2d12;--bad:#f39a93;--bad-soft:#431f1d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--body);min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;letter-spacing:.01em;text-wrap:balance}
+h1{font-size:28px;line-height:1.1}h2{font-size:20px}h3{font-size:16px}
+p{margin:0}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px}
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-left,0px))}
+.brand{font:700 23px/1 var(--display);letter-spacing:.06em;color:var(--accent);text-decoration:none;white-space:nowrap}
+.brand small{font:500 11px var(--mono);letter-spacing:.02em;color:var(--muted);margin-left:6px}
+.mainnav{display:flex;gap:4px;margin-left:auto;overflow-x:auto}
+.mainnav a{padding:7px 11px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap}
+.mainnav a:hover{background:var(--sunk)}
+.mainnav a.on{background:var(--accent-soft);color:var(--accent)}
+.saved{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 64px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.flat{background:var(--sunk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 12px}
+.grid .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--muted);min-width:0}
+label.c{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=search],input:not([type]),textarea,select{font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical;line-height:1.45}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+input[type=color]{width:46px;height:36px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--sunk)}
+.btn{font:inherit;font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn input[type=file]{display:none}
+.link{font:inherit;background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font-weight:500}
+.link.bad{color:var(--bad)}
+.x{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px;border-radius:5px}
+.x:hover{color:var(--bad);background:var(--bad-soft)}
+.badge{display:inline-block;font:500 11.5px var(--mono);padding:2px 8px;border-radius:99px;background:var(--sunk);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--good-soft);color:var(--good);border-color:transparent}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.badge.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.alert{padding:10px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:13.5px}
+.alert.ok{background:var(--good-soft);color:var(--good)}
+.alert.bad{background:var(--bad-soft);color:var(--bad)}
+.hint{font-size:12.5px;color:var(--muted)}
+/* liste des chantiers */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.pcard{cursor:pointer;gap:8px}
+.pcard:hover{border-color:var(--accent)}
+.pcard h3{font-size:19px}
+.bar{height:6px;border-radius:9px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.empty{padding:36px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+/* chantier : étapes + contenu */
+.proj{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.steps{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.steps a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-weight:500}
+.steps a:hover{background:var(--sunk)}
+.steps a.on{background:var(--accent-soft);color:var(--accent)}
+.steps .n{font:500 11px var(--mono);width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line);color:var(--muted);flex:none}
+.steps .n.ok{background:var(--good-soft);color:var(--good);border-color:transparent}
+.steps a.gen{margin-top:6px;background:var(--accent);color:var(--accent-ink)}
+.steps a.gen .n{border-color:currentColor;color:inherit}
+.ptitle{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ptitle h1{overflow-wrap:anywhere}
+@media (max-width:820px){
+  .proj{grid-template-columns:1fr;gap:12px}
+  .steps{position:sticky;top:57px;z-index:10;flex-direction:row;overflow-x:auto;padding:6px;border-radius:9px;scrollbar-width:none}
+  .steps a{white-space:nowrap;padding:7px 10px}
+  .steps a.gen{margin-top:0}
+  h1{font-size:24px}
+  .brand small{display:none}
+}
+/* lignes éditables */
+.rows{display:flex;flex-direction:column;gap:6px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 92px 74px 30px;gap:6px;align-items:center}
+.trow.h{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.irow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 30px;gap:6px;align-items:center}
+@media (max-width:820px){.irow{grid-template-columns:1fr 1fr;padding:10px;border:1px solid var(--line);border-radius:8px}.irow .x{justify-self:end}.irow.h{display:none}.trow{grid-template-columns:minmax(0,1fr) 70px 58px 28px}}
+details.lot{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+details.lot>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+details.lot>summary::-webkit-details-marker{display:none}
+details.lot>summary .num{font:600 13px var(--mono);color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:6px}
+details.lot>summary h3{font-size:18px;flex:1;min-width:0;overflow-wrap:anywhere}
+details.lot>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 4px}
+details.lot[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.lotbody{padding:0 16px 16px;display:flex;flex-direction:column;gap:16px}
+.sub{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.sub>h3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mat{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--sunk)}
+.mat input,.mat select,.mat textarea{background:var(--panel)}
+.doc{display:grid;grid-template-columns:42px minmax(0,1fr) 190px auto auto 30px;gap:6px;align-items:center;font-size:13px}
+.doc.nt{grid-template-columns:42px minmax(0,1fr) auto auto 30px}
+.doc .ico{font:600 10.5px var(--mono);text-align:center;padding:4px 0;border-radius:5px;background:var(--bad-soft);color:var(--bad)}
+.doc .ico.img{background:var(--accent-soft);color:var(--accent)}
+.doc .ro{padding:6px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.doc,.doc.nt{grid-template-columns:42px minmax(0,1fr) 30px}.doc select{grid-column:2/3}.doc .mono{display:none}.doc .open{grid-column:2/3;justify-self:start}}
+.libtag{font:500 10.5px var(--mono);color:var(--good);background:var(--good-soft);padding:2px 6px;border-radius:5px;white-space:nowrap}
+/* photos */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.ph .img{aspect-ratio:4/3;background:var(--sunk);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .tools{position:absolute;top:6px;right:6px;display:flex;gap:4px}
+.ph .tools button{background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:6px;padding:4px 8px;font:600 12px var(--body);cursor:pointer}
+.ph .tools button[aria-pressed="true"]{background:#e7b65c;color:#1d1400}
+.ph .meta{padding:8px;display:flex;flex-direction:column;gap:6px}
+.cover-mini{width:140px;height:90px;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:var(--sunk)}
+/* contrôles et génération */
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:7px}
+.checks li .d{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 11px var(--mono);margin-top:1px}
+.checks li.ok .d{background:var(--good-soft);color:var(--good)}
+.checks li.warn .d{background:var(--warn-soft);color:var(--warn)}
+.checks li.bad .d{background:var(--bad-soft);color:var(--bad)}
+.checks li.ok{color:var(--muted)}
+.toc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.toc li{display:flex;gap:10px}
+.toc li b{font-family:var(--mono);color:var(--accent);min-width:24px}
+.toc li.s{padding-left:34px;color:var(--muted);font-size:12.5px}
+.log{font:12px/1.5 var(--mono);background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap}
+.gentwo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.gentwo{grid-template-columns:1fr}}
+table.prev{width:100%;border-collapse:collapse;font-size:13px}
+table.prev th{text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.prev td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.tscroll{overflow-x:auto}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
+@media (max-width:420px){.libgrid{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:9px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 32px);z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:640px){details.lot>summary .badge{display:none}.saved{display:none}.top .in{gap:8px}.mainnav a{padding:7px 8px}.brand{font-size:20px}}
+html,body{overflow-x:clip}
+.logo-prev{max-height:64px;max-width:220px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="#/">MAGENCIA<small>DOE</small></a>
+  <nav class="mainnav" id="nav"></nav>
+  <span class="saved" id="saved" aria-live="polite"></span>
+</div></header>
+<main class="wrap" id="app"><p class="muted">Chargement…</p></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* ================================================================
+   MAGENCIA DOE — générateur de Dossiers des Ouvrages Exécutés
+   Tout est stocké dans le navigateur (IndexedDB). Le PDF est
+   construit en local avec pdf-lib.
+   ================================================================ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+const frDate=iso=>{ if(!iso) return ""; const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso); return m?`${m[3]}/${m[2]}/${m[1]}`:String(iso); };
+const addYears=(iso,n)=>{ if(!iso) return ""; const d=new Date(iso+"T12:00:00"); if(isNaN(d)) return ""; d.setFullYear(d.getFullYear()+n); return d.toISOString().slice(0,10); };
+const num=v=>{ if(v==null||v==="") return null; const n=parseFloat(String(v).replace(/[\s  €]/g,"").replace(",",".")); return isFinite(n)?n:null; };
+const euros=v=>{ const n=num(v); return n==null?"":n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"}); };
+const slug=s=>String(s||"chantier").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,50)||"chantier";
+const kb=n=>n>1048576?(n/1048576).toFixed(1).replace(".",",")+" Mo":Math.max(1,Math.round(n/1024))+" Ko";
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),3200); }
+
+/* ---------- Stockage IndexedDB ---------- */
+const DB={db:null,
+  open(){ return new Promise((res,rej)=>{ const r=indexedDB.open("magencia-doe",1);
+    r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore("kv"); d.createObjectStore("projects",{keyPath:"id"}); d.createObjectStore("files",{keyPath:"id"}); };
+    r.onsuccess=()=>{ this.db=r.result; res(); }; r.onerror=()=>rej(r.error); r.onblocked=()=>rej(new Error("Base bloquée par un autre onglet")); }); },
+  tx(store,mode,fn){ return new Promise((res,rej)=>{ const t=this.db.transaction(store,mode); const r=fn(t.objectStore(store)); let out;
+    if(r) r.onsuccess=()=>{ out=r.result; }; t.oncomplete=()=>res(out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error||new Error("Écriture annulée (espace de stockage plein ?)")); }); },
+  get(st,k){ return this.tx(st,"readonly",s=>s.get(k)); },
+  all(st){ return this.tx(st,"readonly",s=>s.getAll()); },
+  keys(st){ return this.tx(st,"readonly",s=>s.getAllKeys()); },
+  put(st,v,k){ return this.tx(st,"readwrite",s=>k===undefined?s.put(v):s.put(v,k)); },
+  del(st,k){ return this.tx(st,"readwrite",s=>s.delete(k)); },
+};
+
+/* ---------- Données par défaut ---------- */
+const ENT_DEFAULT={nom:"MAGENCIA",forme:"",capital:"",adresse:"",cp:"",ville:"",tel:"",email:"",site:"",siret:"",rcs:"",tva:"",ape:"",
+  assureur:"",police:"",couverture:"France métropolitaine",rcpro:"",signataire:"",fonction:"Gérant",couleur:"#1a3f8f",logo:null,cachet:null};
+const ROLES=["Maître d'ouvrage","Maître d'œuvre","Bureau de contrôle","Coordonnateur SPS","Pilotage / OPC","Entreprise titulaire"];
+const DOC_TYPES=["Fiche technique","PV de classement / d'essai","Avis technique / DTA","Fiche de données de sécurité","Notice de pose","Certificat / label","Notice d'entretien","Autre"];
+const GEN=[
+  ["plans","Plans de récolement","Plans des ouvrages tels qu'exécutés (PDF ou photos de plans)."],
+  ["reception","PV de réception et levée des réserves","Procès-verbal de réception signé, liste et levée des réserves."],
+  ["entretien","Notices d'utilisation et d'entretien","Notices fabricants à remettre à l'exploitant."],
+  ["assurances","Attestations d'assurance","Décennale et responsabilité civile de l'année des travaux."],
+  ["admin","Documents administratifs","Kbis, attestation URSSAF, qualifications, autres pièces."],
+];
+const STEPS=[["chantier","Chantier"],["intervenants","Intervenants"],["lots","Lots et travaux"],["documents","Documents"],["photos","Photos"],["garanties","Garanties"],["generer","Générer le DOE"]];
+const UNITS=/^(m²|m2|m³|m3|ml|m\.l\.|m|u|u\.|un|unité|ens|ens\.|ensemble|ff|fft|forfait|h|kg|t|l|pce|pcs|pièce|lot)$/i;
+const ENTRETIEN=[
+  [/pl[aâ]tre|cloison|doublage|placo|ba13|plafond/i,"Ouvrages en plaques de plâtre : nettoyer à sec ou avec un chiffon légèrement humide. Éviter les chocs et l'humidité permanente. Pour toute fixation de charge, utiliser des chevilles adaptées aux plaques de plâtre et respecter les charges admissibles indiquées par le fabricant. Toute réparation (rebouchage, bande) doit être réalisée avec des produits compatibles avant remise en peinture."],
+  [/peinture|lasure|vernis|enduit/i,"Peintures : attendre au moins un mois avant le premier lessivage. Nettoyer avec une éponge douce et de l'eau savonneuse, sans produit abrasif ni solvant. Prévoir une remise en peinture selon l'usure, en moyenne tous les 5 à 10 ans selon l'exposition des locaux."],
+  [/sol|pvc|vinyle|lino|moquette|parquet|stratifi/i,"Revêtements de sol : balayage ou aspiration quotidienne, lavage humide avec un détergent neutre adapté au revêtement. Proscrire les produits abrasifs et les excès d'eau. Protéger les pieds de mobilier par des patins. Respecter la notice d'entretien du fabricant jointe au dossier."],
+  [/carrel|fa[iï]ence|joint/i,"Carrelage et faïence : nettoyage à l'eau additionnée d'un détergent neutre. Éviter les produits acides sur les joints ciment. Contrôler et refaire les joints silicone des zones humides tous les 2 à 3 ans."],
+  [/menuiser|porte|bloc|placard|huisserie|agencement|mobilier/i,"Menuiseries et agencements : dépoussiérer régulièrement et nettoyer avec un chiffon humide et un produit doux. Contrôler et régler une fois par an les quincailleries (paumelles, ferme-portes, serrures, coulisses) et les lubrifier si nécessaire. Ne pas obstruer les grilles de ventilation éventuelles."],
+  [/faux.?plafond|dalle|suspendu/i,"Plafonds suspendus : manipuler les dalles avec des gants propres. Ne pas suspendre de charge sur l'ossature sans vérification. Remplacer les dalles tachées ou détériorées par des dalles de même référence."],
+];
+const SEED=[
+  ["Plaque de plâtre standard BA13","Plâtrerie","","","DTU 25.41","A2-s1,d0"],
+  ["Plaque de plâtre hydrofuge H1","Plâtrerie","","","DTU 25.41",""],
+  ["Plaque de plâtre feu (type F)","Plâtrerie","","","DTU 25.41","A2-s1,d0"],
+  ["Ossature métallique rails et montants","Plâtrerie","","","DTU 25.41 / NF EN 14195",""],
+  ["Isolant laine minérale","Isolation","","","DTU 25.41 / NF EN 13162","A1"],
+  ["Enduit à joints et bandes","Plâtrerie","","","DTU 25.41",""],
+  ["Peinture acrylique mate (murs et plafonds)","Peinture","","","DTU 59.1",""],
+  ["Peinture satinée (boiseries et menuiseries)","Peinture","","","DTU 59.1",""],
+  ["Revêtement de sol PVC en lés","Sols","","","DTU 53.2",""],
+  ["Colle acrylique pour revêtement de sol","Sols","","","DTU 53.2",""],
+  ["Plafond suspendu en dalles minérales","Faux plafonds","","","DTU 58.1","A2-s1,d0"],
+  ["Bloc-porte intérieur bois","Menuiserie","","","DTU 36.2",""],
+  ["Carrelage grès cérame","Carrelage","","","DTU 52.2",""],
+];
+function newProject(){
+  const E=S.ent;
+  return {id:uid(),createdAt:Date.now(),updatedAt:Date.now(),
+    op:{nom:"",objet:"",adresse:"",cp:"",ville:"",moa:"",moe:"",marche:"",lotMarche:"",montantHT:"",accordCadre:false,sousTraite:false,montantST:"",natureST:"",
+      dateOS:"",dateDebut:"",dateFin:"",dateReception:"",reserves:"sans",dateLevee:"",indice:"A",dateEdition:today(),responsable:E.signataire||"",coverId:null},
+    intervenants:ROLES.map(r=>r==="Entreprise titulaire"?{role:r,societe:E.nom,contact:E.signataire,tel:E.tel,email:E.email}:{role:r,societe:"",contact:"",tel:"",email:""}),
+    lots:[],docs:{plans:[],reception:[],entretien:[],assurances:[],admin:[]},photos:[],garanties:{note:""},
+    options:{intercalaires:true,attestations:true,garanties:true,photos:true,tampon:true}};
+}
+function newLot(n){ return {id:uid(),numero:String(n).padStart(2,"0"),designation:"",localisation:"",description:"",normes:"",entretien:"",decennale:true,travaux:[],materiaux:[],docs:[]}; }
+
+/* ---------- État ---------- */
+const S={ent:{...ENT_DEFAULT},lib:[],list:[],p:null,view:"home",step:"chantier",open:new Set(),urls:{},gen:null,confirm:null,libq:""};
+
+/* ---------- Enregistrement automatique ---------- */
+let tSave=null; const dirty=new Set();
+function setSaved(t){ $("#saved").textContent=t; }
+function touch(w){ dirty.add(w); clearTimeout(tSave); tSave=setTimeout(flush,400); setSaved("…"); }
+async function flush(){ clearTimeout(tSave); const d=[...dirty]; dirty.clear(); if(!d.length) return;
+  try{ for(const w of d){
+      if(w==="p"&&S.p){ S.p.updatedAt=Date.now(); await DB.put("projects",S.p); }
+      if(w==="ent") await DB.put("kv",S.ent,"ent");
+      if(w==="lib") await DB.put("kv",S.lib,"lib"); }
+    setSaved("Enregistré");
+  }catch(e){ console.error(e); setSaved("Erreur d'enregistrement"); toast("Enregistrement impossible : "+(e.message||e)); }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") flush(); });
+window.addEventListener("pagehide",flush);
+
+/* ---------- Chemins d'accès ---------- */
+const scopeRoot=s=>s==="ent"?S.ent:s==="lib"?S.lib:S.p;
+function getPath(o,path){ return String(path).split(".").reduce((a,k)=>a==null?undefined:a[k],o); }
+function setPath(o,path,v){ const ks=String(path).split("."); const last=ks.pop(); const t=ks.reduce((a,k)=>a[k],o); t[last]=v; }
+
+/* ---------- Fichiers ---------- */
+async function loadImage(blob){ const url=URL.createObjectURL(blob); try{ const img=new Image(); img.src=url; await img.decode(); return img; } finally{ setTimeout(()=>URL.revokeObjectURL(url),2000); } }
+async function imageToBlob(file,{max=2200,png=false}={}){
+  let img; try{ img=await loadImage(file); }catch(e){ throw new Error(`Image illisible : ${file.name} (formats acceptés : JPEG, PNG, WebP)`); }
+  const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)); const w=Math.round(img.naturalWidth*r), h=Math.round(img.naturalHeight*r);
+  const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const g=cv.getContext("2d");
+  if(!png){ g.fillStyle="#fff"; g.fillRect(0,0,w,h); }
+  g.drawImage(img,0,0,w,h);
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error("Conversion impossible")),png?"image/png":"image/jpeg",.86));
+}
+async function ingest(file,kind="doc"){
+  const isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+  const isImg=/^image\//.test(file.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name);
+  let blob,mime,pages=null;
+  if(isPdf&&kind!=="photo"&&kind!=="logo"){ blob=file; mime="application/pdf";
+    try{ const d=await PDFLib.PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false}); pages=d.getPageCount(); }
+    catch(e){ throw new Error(`PDF illisible ou endommagé : ${file.name}`); } }
+  else if(isImg){ blob=await imageToBlob(file,kind==="logo"?{max:900,png:true}:{max:kind==="photo"?2000:2400}); mime=blob.type; pages=1; }
+  else throw new Error(`Format non pris en charge : ${file.name} (PDF ou image attendus)`);
+  const id=uid(); await DB.put("files",{id,name:file.name,mime,size:blob.size,blob});
+  return {fileId:id,nom:file.name,mime,pages,size:blob.size,titre:file.name.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/\s+/g," ").trim()};
+}
+async function fileUrl(id){ if(S.urls[id]) return S.urls[id]; const f=await DB.get("files",id); if(!f) return null; return S.urls[id]=URL.createObjectURL(f.blob); }
+async function hydrateImgs(){ for(const img of document.querySelectorAll("img[data-fid]:not([src])")){ const u=await fileUrl(img.dataset.fid); if(u) img.src=u; else img.alt="Image introuvable"; } }
+function refsIn(o,set=new Set()){ if(!o||typeof o!=="object") return set; if(Array.isArray(o)){ o.forEach(x=>refsIn(x,set)); return set; }
+  for(const [k,v] of Object.entries(o)){ if((k==="fileId"||k==="coverId")&&typeof v==="string") set.add(v); else if(v&&typeof v==="object") refsIn(v,set); } return set; }
+async function gc(){ const used=refsIn([S.ent,S.lib,await DB.all("projects")]); const keys=await DB.keys("files"); for(const k of keys) if(!used.has(k)) await DB.del("files",k); }
+function download(blob,name){ const a=document.createElement("a"); const u=URL.createObjectURL(blob); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); }
+const b64=blob=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(",")[1]); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); });
+const unb64=(s,type)=>{ const bin=atob(s); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type}); };
+
+/* ---------- Bibliothèque : documents d'un matériau ---------- */
+const prod=id=>S.lib.find(x=>x.id===id);
+function matDocs(m){ const pr=m.productId?prod(m.productId):null; return [...(pr?pr.docs.map(d=>({...d,_lib:true})):[]),...(m.docs||[])]; }
+function lotDocs(l){ const out=[]; l.materiaux.forEach(m=>matDocs(m).forEach(d=>out.push({...d,_mat:m.nom}))); (l.docs||[]).forEach(d=>out.push({...d,_mat:""})); return out; }
+
+/* ---------- Contrôles de complétude ---------- */
+function checks(p){
+  const o=p.op,E=S.ent,c=[];
+  const add=(ok,lvl,msg,step)=>c.push({ok:!!ok,lvl,msg,step});
+  add(o.nom,"bad","Nom de l'opération","chantier");
+  add(o.adresse&&o.ville,"bad","Adresse du chantier","chantier");
+  add(o.moa,"bad","Maître d'ouvrage","chantier");
+  add(o.objet,"warn","Désignation des travaux","chantier");
+  add(o.dateReception,"bad","Date de réception des travaux","chantier");
+  add(num(o.montantHT)!=null,"warn","Montant HT des travaux (attestations de pose)","chantier");
+  add(o.dateDebut&&o.dateFin,"warn","Période des travaux","chantier");
+  add(E.siret,"warn","SIRET de MAGENCIA (fiche Entreprise)","entreprise");
+  add(E.assureur&&E.police,"bad","Assureur et police décennale de MAGENCIA (fiche Entreprise)","entreprise");
+  add(E.logo,"warn","Logo MAGENCIA (fiche Entreprise)","entreprise");
+  add(p.lots.length,"bad","Au moins un lot","lots");
+  p.lots.forEach(l=>{ const nm=`Lot ${l.numero}${l.designation?" – "+l.designation:""}`;
+    add(l.designation,"bad",`${nm} : désignation`,"lots");
+    add(l.travaux.length,"warn",`${nm} : travaux et quantités (attestation de pose)`,"lots");
+    add(l.materiaux.length,"warn",`${nm} : matériaux mis en œuvre`,"lots");
+    l.materiaux.forEach(m=>add(matDocs(m).length,"warn",`${nm} : fiche technique de « ${m.nom||"matériau sans nom"} »`,"lots")); });
+  add(p.photos.length,"warn","Photos du chantier","photos");
+  add(p.docs.reception.length,"bad","PV de réception","documents");
+  add(o.reserves!=="avec"||o.dateLevee,"warn","Date de levée des réserves","chantier");
+  add(p.docs.assurances.length,"warn","Attestation d'assurance décennale","documents");
+  add(p.docs.plans.length,"warn","Plans de récolement","documents");
+  return c;
+}
+const score=p=>{ const c=checks(p); return Math.round(c.filter(x=>x.ok).length/c.length*100); };
+function stepDone(p,k){
+  const o=p.op;
+  if(k==="chantier") return !!(o.nom&&o.adresse&&o.moa&&o.dateReception);
+  if(k==="intervenants") return p.intervenants.some(i=>i.societe&&!/titulaire/i.test(i.role));
+  if(k==="lots") return p.lots.length>0&&p.lots.every(l=>l.designation&&l.travaux.length&&l.materiaux.length);
+  if(k==="documents") return p.docs.reception.length>0;
+  if(k==="photos") return p.photos.length>0;
+  if(k==="garanties") return !!(S.ent.assureur&&S.ent.police);
+  return false;
+}
+
+/* ================================================================
+   RENDU
+   ================================================================ */
+function render(){
+  const nav=[["#/","Chantiers","home"],["#/biblio","Bibliothèque","biblio"],["#/entreprise","Entreprise","entreprise"]];
+  $("#nav").innerHTML=nav.map(([h,l,k])=>`<a href="${h}" class="${S.view===k||(k==="home"&&S.view==="project")?"on":""}">${l}</a>`).join("");
+  let h="";
+  if(S.view==="home") h=viewHome();
+  else if(S.view==="project") h=viewProject();
+  else if(S.view==="biblio") h=viewBiblio();
+  else if(S.view==="entreprise") h=viewEntreprise();
+  const ae=document.activeElement, fk=ae&&ae.dataset&&ae.dataset.k?{k:ae.dataset.k,s:ae.dataset.s||"p",a:ae.selectionStart,b:ae.selectionEnd}:null;
+  $("#app").innerHTML=h;
+  if(fk){ const n=document.querySelector(`[data-k="${CSS.escape(fk.k)}"][data-s="${fk.s}"]`); if(n){ n.focus({preventScroll:true}); try{ if(fk.a!=null) n.setSelectionRange(fk.a,fk.b); }catch(_){} } }
+  hydrateImgs();
+}
+let rS=null; function renderSoon(){ clearTimeout(rS); rS=setTimeout(render,250); }
+
+/* champs */
+function fi(label,k,{type="text",ph="",s="p",cls="",attrs=""}={}){ const v=getPath(scopeRoot(s),k)??""; return `<label class="f ${cls}">${label}<input type="${type}" data-k="${k}" data-s="${s}" value="${esc(v)}" placeholder="${esc(ph)}" ${attrs}></label>`; }
+function ta(label,k,{ph="",s="p",cls="",rows=3}={}){ const v=getPath(scopeRoot(s),k)??""; return `<label class="f ${cls}">${label}<textarea data-k="${k}" data-s="${s}" rows="${rows}" placeholder="${esc(ph)}">${esc(v)}</textarea></label>`; }
+function cb(label,k,{s="p",rr=false}={}){ return `<label class="c"><input type="checkbox" data-k="${k}" data-s="${s}" ${getPath(scopeRoot(s),k)?"checked":""} ${rr?"data-rr":""}> ${label}</label>`; }
+function sel(label,k,opts,{s="p",cls="",rr=false}={}){ const v=getPath(scopeRoot(s),k)??""; return `<label class="f ${cls}">${label}<select data-k="${k}" data-s="${s}" ${rr?"data-rr":""}>${opts.map(([val,l])=>`<option value="${esc(val)}" ${String(v)===String(val)?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`; }
+const up=(label,attrs,{cls="",accept="application/pdf,image/*",multi=true}={})=>`<label class="btn sm ${cls}">${label}<input type="file" accept="${accept}" ${multi?"multiple":""} ${attrs}></label>`;
+
+function docRow(d,path,s,{types=true,ro=false}={}){
+  const isImg=/^image\//.test(d.mime);
+  const typeSel=types?(ro?`<span class="ro muted">${esc(d.type||"Fiche technique")}</span>`:`<select data-k="${path}.type" data-s="${s}" aria-label="Type de document">${DOC_TYPES.map(t=>`<option ${t===(d.type||"Fiche technique")?"selected":""}>${esc(t)}</option>`).join("")}</select>`):"";
+  return `<div class="doc ${types?"":"nt"}">
+    <span class="ico ${isImg?"img":""}">${isImg?"IMG":"PDF"}</span>
+    ${ro?`<span class="ro" title="${esc(d.nom)}">${esc(d.titre||d.nom)} <span class="libtag">bibliothèque</span></span>`:`<input data-k="${path}.titre" data-s="${s}" value="${esc(d.titre||"")}" aria-label="Titre du document" placeholder="Titre">`}
+    ${typeSel}
+    <span class="mono muted">${d.pages?d.pages+" p.":""}${d.size?" · "+kb(d.size):""}</span>
+    <button class="link open" data-a="openf" data-f="${d.fileId}">Ouvrir</button>
+    ${ro?"<span></span>":`<button class="x" data-a="rm" data-s="${s}" data-path="${path}" aria-label="Retirer le document">×</button>`}
+  </div>`;
+}
+
+/* ---------- Accueil ---------- */
+function viewHome(){
+  const E=S.ent;
+  const entOk=E.siret&&E.assureur&&E.police;
+  return `<section class="stack">
+    <div class="head"><div class="stack" style="gap:4px"><h1>Dossiers des ouvrages exécutés</h1><p class="muted">Préparez chaque DOE de chantier et sortez un PDF complet au nom de ${esc(E.nom||"MAGENCIA")} : page de garde, sommaire, attestations, fiches techniques, photos et garanties.</p></div>
+      <div class="row"><button class="btn pri" data-a="newp">Nouveau DOE</button>${up("Importer un projet",'data-up="import"',{accept:".json,application/json",multi:false})}</div></div>
+    ${entOk?"":`<div class="alert">La fiche entreprise est incomplète : le SIRET et l'assurance décennale apparaissent sur la page de garde, les attestations et les garanties. <a href="#/entreprise">Compléter la fiche</a></div>`}
+    ${S.list.length?`<div class="plist">${S.list.map(cardProject).join("")}</div>`:`<div class="empty"><p style="font-size:15px;color:var(--ink);margin-bottom:6px">Aucun DOE pour l'instant.</p><p>Créez un premier dossier, puis suivez les étapes de la colonne de gauche.</p></div>`}
+    <div class="card flat"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h3>Sauvegarde</h3><p class="hint">Les dossiers et les documents restent dans ce navigateur, sur cet appareil. Exportez une sauvegarde régulièrement pour les conserver ou les ouvrir sur un autre poste.</p><p class="hint" id="storage"></p></div>
+      <div class="row"><button class="btn sm" data-a="backup">Exporter une sauvegarde complète</button>${up("Restaurer une sauvegarde",'data-up="restore"',{accept:".json,application/json",multi:false})}</div></div></div>
+  </section>`;
+}
+function cardProject(p){
+  const sc=score(p), o=p.op, conf=S.confirm===p.id;
+  return `<article class="card pcard" data-a="openp" data-id="${p.id}">
+    <div class="row" style="justify-content:space-between"><span class="badge">Indice ${esc(o.indice||"A")}</span><span class="badge ${sc>=90?"ok":sc>=60?"warn":"bad"}">${sc} %</span></div>
+    <h3>${esc(o.nom||"Chantier sans nom")}</h3>
+    <p class="muted">${esc([o.adresse,[o.cp,o.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")||"Adresse à compléter")}</p>
+    <p style="font-size:13px">${o.moa?"MOA : "+esc(o.moa):"<span class='muted'>Maître d'ouvrage à compléter</span>"}${o.dateReception?" · réception "+frDate(o.dateReception):""}</p>
+    <div class="bar" aria-hidden="true"><i style="width:${sc}%"></i></div>
+    <div class="row" style="justify-content:space-between"><span class="hint">${p.lots.length} lot${p.lots.length>1?"s":""} · ${p.photos.length} photo${p.photos.length>1?"s":""} · modifié le ${new Date(p.updatedAt).toLocaleDateString("fr-FR")}</span>
+    <span class="row">${conf?`<button class="btn sm danger" data-a="delp" data-id="${p.id}">Confirmer</button><button class="btn sm" data-a="nodel">Annuler</button>`:`<button class="link" data-a="dup" data-id="${p.id}">Dupliquer</button><button class="link" data-a="exportp" data-id="${p.id}">Exporter</button><button class="link bad" data-a="askdel" data-id="${p.id}">Supprimer</button>`}</span></div>
+  </article>`;
+}
+
+/* ---------- Chantier ---------- */
+function viewProject(){
+  const p=S.p, o=p.op;
+  const steps=STEPS.map(([k,l],i)=>`<a href="#/p/${p.id}/${k}" class="${S.step===k?"on":""} ${k==="generer"?"gen":""}"><span class="n ${k!=="generer"&&stepDone(p,k)?"ok":""}">${k!=="generer"&&stepDone(p,k)?"✓":i+1}</span>${l}</a>`).join("");
+  const body={chantier:stepChantier,intervenants:stepInter,lots:stepLots,documents:stepDocs,photos:stepPhotos,garanties:stepGaranties,generer:stepGenerer}[S.step]();
+  return `<div class="stack">
+    <div class="head"><div class="ptitle"><a class="link" href="#/">← Tous les chantiers</a><h1>${esc(o.nom||"Nouveau DOE")}</h1><p class="muted">${esc([o.objet,o.ville].filter(Boolean).join(" · ")||"Renseignez l'opération pour commencer.")}</p></div>
+    <span class="badge ${score(p)>=90?"ok":"warn"}">Complétude ${score(p)} %</span></div>
+    <div class="proj"><nav class="steps" aria-label="Étapes du DOE">${steps}</nav><div class="stack">${body}</div></div>
+  </div>`;
+}
+function stepChantier(){
+  const o=S.p.op;
+  return `<div class="card"><h2>Opération</h2><div class="grid">
+      ${fi("Nom de l'opération","op.nom",{ph:"ex. Réaménagement des bureaux – 3e étage",cls:"full",attrs:"data-rr"})}
+      ${fi("Désignation des travaux","op.objet",{ph:"ex. Cloisons, doublages, faux plafonds et peinture",cls:"full"})}
+      ${fi("Adresse du chantier","op.adresse",{cls:"full",ph:"Numéro et voie"})}
+      ${fi("Code postal","op.cp",{attrs:'inputmode="numeric"'})}${fi("Ville","op.ville")}
+      ${fi("Maître d'ouvrage","op.moa",{ph:"Raison sociale du client"})}${fi("Maître d'œuvre","op.moe",{ph:"Architecte ou BET"})}
+    </div></div>
+    <div class="card"><h2>Marché</h2><div class="grid">
+      ${fi("N° de marché / commande","op.marche")}${fi("Lot du marché","op.lotMarche",{ph:"ex. Lot 05 – Plâtrerie, isolation"})}
+      ${fi("Montant total HT des travaux (€)","op.montantHT",{attrs:'inputmode="decimal"',ph:"ex. 48 500"})}
+      <div class="stack" style="gap:8px;justify-content:center">${cb("Accord-cadre","op.accordCadre")}${cb("Une partie des travaux est sous-traitée","op.sousTraite",{rr:true})}</div>
+      ${o.sousTraite?fi("Montant HT sous-traité (€)","op.montantST",{attrs:'inputmode="decimal"'})+fi("Nature des travaux sous-traités","op.natureST"):""}
+    </div></div>
+    <div class="card"><h2>Dates</h2><div class="grid">
+      ${fi("Ordre de service","op.dateOS",{type:"date"})}${fi("Début des travaux","op.dateDebut",{type:"date"})}${fi("Fin des travaux","op.dateFin",{type:"date"})}
+      ${fi("Réception des travaux","op.dateReception",{type:"date",attrs:"data-rr"})}
+      ${sel("Réception prononcée","op.reserves",[["sans","Sans réserve"],["avec","Avec réserves"]],{rr:true})}
+      ${o.reserves==="avec"?fi("Levée des réserves","op.dateLevee",{type:"date"}):""}
+    </div><p class="hint">La date de réception sert de point de départ aux garanties de parfait achèvement, de bon fonctionnement et décennale.</p></div>
+    <div class="card"><h2>Édition du dossier</h2><div class="grid">
+      ${fi("Indice","op.indice",{ph:"A"})}${fi("Date d'édition","op.dateEdition",{type:"date"})}${fi("Établi par (MAGENCIA)","op.responsable",{ph:"Nom et fonction"})}
+    </div>
+    <div class="row" style="align-items:flex-start;gap:14px">
+      ${coverRef()?`<img class="cover-mini" data-fid="${coverRef()}" alt="Photo de couverture">`:`<div class="cover-mini" style="display:grid;place-items:center" aria-hidden="true"><span class="hint">Sans photo</span></div>`}
+      <div class="stack" style="gap:6px;flex:1;min-width:200px"><h3>Photo de la page de garde</h3><p class="hint">${o.coverId?"Photo choisie.":S.p.photos.length?"Par défaut, la première photo du reportage est utilisée. Marquez une autre photo comme couverture dans l'étape Photos.":"Ajoutez une photo ici ou dans l'étape Photos."}</p>
+      <div class="row">${up(o.coverId?"Changer la photo":"Ajouter une photo",'data-up="cover"',{accept:"image/*",multi:false})}${o.coverId?`<button class="link" data-a="nocover">Revenir à la photo par défaut</button>`:""}</div></div>
+    </div></div>`;
+}
+const coverRef=()=>S.p.op.coverId||(S.p.photos[0]&&S.p.photos[0].fileId)||null;
+function stepInter(){
+  const rows=S.p.intervenants.map((x,i)=>`<div class="irow">
+    <input data-k="intervenants.${i}.role" value="${esc(x.role)}" aria-label="Rôle" placeholder="Rôle">
+    <input data-k="intervenants.${i}.societe" value="${esc(x.societe)}" aria-label="Société" placeholder="Société">
+    <input data-k="intervenants.${i}.contact" value="${esc(x.contact)}" aria-label="Contact" placeholder="Contact">
+    <input type="tel" data-k="intervenants.${i}.tel" value="${esc(x.tel)}" aria-label="Téléphone" placeholder="Téléphone">
+    <input type="email" data-k="intervenants.${i}.email" value="${esc(x.email)}" aria-label="E-mail" placeholder="E-mail">
+    <button class="x" data-a="rm" data-path="intervenants.${i}" aria-label="Supprimer l'intervenant">×</button></div>`).join("");
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2>Intervenants de l'opération</h2><button class="btn sm" data-a="addinter">Ajouter un intervenant</button></div>
+    <p class="hint">Les lignes sans société ne sont pas reprises dans le DOE.</p>
+    <div class="rows"><div class="irow h hint"><span>Rôle</span><span>Société</span><span>Contact</span><span>Téléphone</span><span>E-mail</span><span></span></div>${rows}</div></div>`;
+}
+function stepLots(){
+  const p=S.p;
+  return `<div class="card flat"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h2>Lots et travaux</h2><p class="hint">Un lot par ouvrage ou corps d'état. Chaque lot donne une attestation de pose et un chapitre de fiches techniques.</p></div><button class="btn pri" data-a="addlot">Ajouter un lot</button></div></div>
+    ${p.lots.length?p.lots.map(lotCard).join(""):`<div class="empty">Aucun lot. Ajoutez par exemple « Cloisons et doublages », « Faux plafonds », « Peinture ».</div>`}`;
+}
+function lotCard(l,li){
+  const P=`lots.${li}`, open=S.open.has(l.id)||(!l.designation);
+  const opts=[...new Set(S.lib.map(x=>x.categorie||"Divers"))].sort().map(cat=>`<optgroup label="${esc(cat)}">${S.lib.filter(x=>(x.categorie||"Divers")===cat).map(x=>`<option value="${x.id}">${esc(x.nom)}${x.docs.length?"":" (sans document)"}</option>`).join("")}</optgroup>`).join("");
+  const nDocs=lotDocs(l).length;
+  return `<details class="lot" data-lot="${l.id}" ${open?"open":""}>
+    <summary><span class="num">${esc(l.numero||"—")}</span><h3>${esc(l.designation||"Nouveau lot")}</h3><span class="badge">${l.travaux.length} ligne${l.travaux.length>1?"s":""} · ${l.materiaux.length} mat. · ${nDocs} doc.</span></summary>
+    <div class="lotbody">
+      <div class="grid">
+        ${fi("N°",P+".numero",{attrs:"data-rr"})}${fi("Désignation du lot",P+".designation",{ph:"ex. Cloisons et doublages",attrs:"data-rr"})}
+        ${fi("Localisation",P+".localisation",{ph:"ex. R+3, bureaux et circulations"})}${fi("Normes et DTU",P+".normes",{ph:"ex. DTU 25.41"})}
+        ${ta("Description des ouvrages exécutés",P+".description",{cls:"full",ph:"Nature des ouvrages, principes constructifs, performances (acoustique, feu, thermique)…"})}
+        <div class="full">${cb("Ouvrage soumis à la garantie décennale",P+".decennale")}</div>
+      </div>
+      <div class="sub"><h3>Travaux réalisés et quantités <button class="link" data-a="addtrav" data-li="${li}">+ Ajouter une ligne</button></h3>
+        ${l.travaux.length?`<div class="rows"><div class="trow h"><span>Désignation</span><span>Quantité</span><span>Unité</span><span></span></div>${l.travaux.map((t,ti)=>`<div class="trow">
+          <input data-k="${P}.travaux.${ti}.des" value="${esc(t.des)}" aria-label="Désignation">
+          <input data-k="${P}.travaux.${ti}.qte" value="${esc(t.qte)}" inputmode="decimal" aria-label="Quantité">
+          <input data-k="${P}.travaux.${ti}.unite" value="${esc(t.unite)}" aria-label="Unité" list="units">
+          <button class="x" data-a="rm" data-path="${P}.travaux.${ti}" aria-label="Supprimer la ligne">×</button></div>`).join("")}</div>`:""}
+        <details><summary class="link" style="display:inline">Coller des lignes depuis le devis (Excel ou PDF)</summary>
+          <div class="stack" style="gap:8px;margin-top:8px"><textarea id="paste-${li}" rows="4" placeholder="Une ligne par ouvrage : désignation, quantité, unité. Les colonnes copiées depuis Excel sont reconnues."></textarea><div><button class="btn sm" data-a="paste" data-li="${li}">Ajouter ces lignes</button></div></div></details>
+      </div>
+      <div class="sub"><h3>Matériaux mis en œuvre</h3>
+        ${l.materiaux.map((m,mi)=>matCard(m,`${P}.materiaux.${mi}`)).join("")}
+        <div class="row"><select data-on="addmat" data-li="${li}" aria-label="Ajouter un matériau" style="max-width:420px"><option value="">+ Ajouter un matériau…</option><option value="__libre">Matériau libre (hors bibliothèque)</option>${opts}</select><a class="link" href="#/biblio">Gérer la bibliothèque</a></div>
+      </div>
+      <div class="sub"><h3>Autres documents du lot ${up("+ Ajouter",`data-up="refs" data-path="${P}.docs"`)}</h3>
+        ${l.docs.length?l.docs.map((d,di)=>docRow(d,`${P}.docs.${di}`,"p")).join(""):`<p class="hint">Calepinages, PV d'essais du chantier, autocontrôles…</p>`}
+      </div>
+      <div class="sub"><h3>Conseils d'utilisation et d'entretien <button class="link" data-a="entretien" data-li="${li}">Proposer un texte type</button></h3>
+        ${ta("",P+".entretien",{rows:3,ph:"Repris dans le chapitre Garanties, utilisation et entretien."})}
+      </div>
+      <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:12px">
+        <span class="row"><button class="btn sm" data-a="mvlot" data-li="${li}" data-d="-1" ${li===0?"disabled":""}>Monter</button><button class="btn sm" data-a="mvlot" data-li="${li}" data-d="1" ${li===S.p.lots.length-1?"disabled":""}>Descendre</button><button class="btn sm" data-a="duplot" data-li="${li}">Dupliquer</button></span>
+        ${S.confirm===l.id?`<span class="row"><button class="btn sm danger" data-a="dellot" data-li="${li}">Confirmer la suppression</button><button class="btn sm" data-a="nodel">Annuler</button></span>`:`<button class="link bad" data-a="askdel" data-id="${l.id}">Supprimer le lot</button>`}
+      </div>
+    </div></details>`;
+}
+function matCard(m,P){
+  const pr=m.productId?prod(m.productId):null;
+  return `<div class="mat">
+    <div class="row" style="justify-content:space-between"><b>${esc(m.nom||"Matériau")}</b><span class="row">${pr?`<span class="libtag">bibliothèque</span>`:`<button class="link" data-a="tolib" data-path="${P}">Enregistrer dans la bibliothèque</button>`}<button class="x" data-a="rm" data-path="${P}" aria-label="Retirer le matériau">×</button></span></div>
+    <div class="grid">${fi("Produit",P+".nom",{attrs:"data-rr"})}${fi("Fabricant",P+".fabricant")}${fi("Référence",P+".reference")}${fi("Localisation",P+".localisation")}${fi("Classement / performance",P+".classement",{ph:"ex. A2-s1,d0 ; EI 60"})}</div>
+    <div class="rows">${pr?pr.docs.map(d=>docRow(d,"","lib",{ro:true})).join(""):""}${(m.docs||[]).map((d,di)=>docRow(d,`${P}.docs.${di}`,"p")).join("")}
+      ${!pr&&!(m.docs||[]).length?`<p class="hint">Joignez la fiche technique, le PV de classement ou l'avis technique.</p>`:""}</div>
+    <div>${up("+ Joindre un document",`data-up="refs" data-path="${P}.docs"`)}</div>
+  </div>`;
+}
+function stepDocs(){
+  return GEN.map(([k,t,h])=>`<div class="card"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h2>${t}</h2><p class="hint">${h}</p></div>${up("Ajouter",`data-up="refs" data-path="docs.${k}"`)}</div>
+    ${S.p.docs[k].length?`<div class="rows">${S.p.docs[k].map((d,i)=>docRow(d,`docs.${k}.${i}`,"p",{types:false})).join("")}</div>`:`<p class="hint" style="font-style:italic">Aucun document.</p>`}</div>`).join("");
+}
+function stepPhotos(){
+  const p=S.p, cov=coverRef();
+  const lots=[["","Vue générale"],...p.lots.map(l=>[l.id,`Lot ${l.numero} – ${l.designation||"sans nom"}`])];
+  return `<div class="card"><div class="row" style="justify-content:space-between"><div class="stack" style="gap:2px"><h2>Reportage photographique</h2><p class="hint">Deux photos par page dans le DOE, classées par lot, avec leur légende.</p></div>
+    ${up("Ajouter des photos",'data-up="photos"',{accept:"image/*",cls:"pri"})}</div>
+    ${p.photos.length?"":`<div class="empty">Aucune photo. Sur téléphone, le bouton ouvre l'appareil photo ou la galerie.</div>`}</div>
+    ${p.photos.length?`<div class="photos">${p.photos.map((ph,i)=>`<div class="ph"><div class="img"><img data-fid="${ph.fileId}" alt="${esc(ph.legende||"Photo du chantier")}" loading="lazy">
+      <div class="tools"><button data-a="setcover" data-f="${ph.fileId}" aria-pressed="${cov===ph.fileId}" title="Photo de la page de garde">${cov===ph.fileId?"Couverture":"Couverture ?"}</button><button data-a="rm" data-path="photos.${i}" aria-label="Supprimer la photo">×</button></div></div>
+      <div class="meta"><input data-k="photos.${i}.legende" value="${esc(ph.legende||"")}" placeholder="Légende" aria-label="Légende">
+      <select data-k="photos.${i}.lotId" aria-label="Lot">${lots.map(([v,l])=>`<option value="${v}" ${v===(ph.lotId||"")?"selected":""}>${esc(l)}</option>`).join("")}</select>
+      <div class="row" style="justify-content:space-between"><button class="link" data-a="mvph" data-i="${i}" data-d="-1" ${i?"":"disabled"}>← Avant</button><button class="link" data-a="mvph" data-i="${i}" data-d="1" ${i<p.photos.length-1?"":"disabled"}>Après →</button></div></div></div>`).join("")}</div>`:""}`;
+}
+function garantiesRows(p){
+  const r=p.op.dateReception, base=p.op.reserves==="avec"&&p.op.dateLevee?p.op.dateLevee:r;
+  return p.lots.map(l=>({lot:`${l.numero} – ${l.designation||""}`,gpa:r?frDate(addYears(r,1)):"1 an",bf:r?frDate(addYears(r,2)):"2 ans",dec:l.decennale?(r?frDate(addYears(r,10)):"10 ans"):"Non concerné",base}));
+}
+function stepGaranties(){
+  const p=S.p,E=S.ent,rows=garantiesRows(p);
+  return `<div class="card"><h2>Garanties légales</h2>
+    ${p.op.dateReception?`<p class="hint">Calculées à partir de la réception du ${frDate(p.op.dateReception)}.</p>`:`<div class="alert">Sans date de réception, le DOE indiquera les durées au lieu des dates de fin. <a href="#/p/${p.id}/chantier">Saisir la date</a></div>`}
+    ${rows.length?`<div class="tscroll"><table class="prev"><thead><tr><th>Lot</th><th>Parfait achèvement</th><th>Bon fonctionnement</th><th>Décennale</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.lot)}</td><td class="mono">${esc(r.gpa)}</td><td class="mono">${esc(r.bf)}</td><td class="mono">${esc(r.dec)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="hint">Ajoutez des lots pour voir le tableau.</p>`}
+    <p class="hint">Le caractère décennal se règle lot par lot dans l'étape Lots et travaux.</p></div>
+    <div class="card"><h2>Assurance de MAGENCIA</h2>
+      ${E.assureur&&E.police?`<p>${esc(E.assureur)} · police n° <span class="mono">${esc(E.police)}</span>${E.couverture?" · "+esc(E.couverture):""}</p>`:`<div class="alert bad">Assureur et numéro de police décennale manquants. <a href="#/entreprise">Compléter la fiche Entreprise</a></div>`}</div>
+    <div class="card"><h2>Mention complémentaire</h2>${ta("Texte libre ajouté à la fin du chapitre","garanties.note",{rows:3,ph:"ex. Contact SAV, délais d'intervention, contrat d'entretien proposé…"})}</div>`;
+}
+function plan(p){
+  const o=p.options, ch=[];
+  ch.push({t:"Identification de l'opération",s:["Fiche d'identification","Intervenants","Entreprise titulaire"]});
+  if(p.lots.length) ch.push({t:"Description des ouvrages exécutés",s:p.lots.map(l=>`Lot ${l.numero} – ${l.designation}`)});
+  if(o.attestations&&p.lots.length) ch.push({t:"Attestations de pose",s:p.lots.map(l=>`Lot ${l.numero} – ${l.designation}`)});
+  const docs=p.lots.flatMap(lotDocs); if(docs.length) ch.push({t:"Fiches techniques et procès-verbaux",s:[`${new Set(docs.map(d=>d.fileId)).size} document(s)`]});
+  if(p.docs.plans.length) ch.push({t:"Plans de récolement",s:p.docs.plans.map(d=>d.titre)});
+  if(o.photos&&p.photos.length) ch.push({t:"Reportage photographique",s:[`${p.photos.length} photo(s)`]});
+  if(o.garanties) ch.push({t:"Garanties, utilisation et entretien",s:["Tableau des garanties",...(p.docs.entretien.length?[`${p.docs.entretien.length} notice(s)`]:[])]});
+  if(p.docs.reception.length) ch.push({t:"Réception des travaux",s:p.docs.reception.map(d=>d.titre)});
+  if(p.docs.assurances.length||p.docs.admin.length) ch.push({t:"Assurances et documents administratifs",s:[...p.docs.assurances,...p.docs.admin].map(d=>d.titre)});
+  return ch;
+}
+function stepGenerer(){
+  const p=S.p, c=checks(p), miss=c.filter(x=>!x.ok), bad=miss.filter(x=>x.lvl==="bad"), G=S.gen&&S.gen.pid===p.id?S.gen:null;
+  const stepLink=x=>x.step==="entreprise"?"#/entreprise":`#/p/${p.id}/${x.step}`;
+  const pl=plan(p);
+  return `<div class="gentwo">
+    <div class="stack">
+      <div class="card"><div class="row" style="justify-content:space-between"><h2>Générer le DOE</h2><span class="badge ${bad.length?"bad":miss.length?"warn":"ok"}">${c.length-miss.length}/${c.length} points</span></div>
+        ${bad.length?`<div class="alert bad">${bad.length} information${bad.length>1?"s":""} essentielle${bad.length>1?"s":""} manque${bad.length>1?"nt":""}. Le PDF peut être généré, mais il sera incomplet.</div>`:miss.length?`<div class="alert">Le dossier est exploitable. Quelques éléments recommandés manquent encore.</div>`:`<div class="alert ok">Tout est renseigné : le DOE est prêt à être remis.</div>`}
+        <div class="stack" style="gap:8px">
+          ${cb("Pages intercalaires entre les chapitres","options.intercalaires")}
+          ${cb("Attestations de pose (une par lot, modèle FNTP)","options.attestations",{rr:true})}
+          ${cb("Reportage photographique","options.photos",{rr:true})}
+          ${cb("Chapitre garanties, utilisation et entretien","options.garanties",{rr:true})}
+          ${cb("Repère MAGENCIA et numéro de page sur les documents annexés","options.tampon")}
+        </div>
+        <div class="row"><button class="btn pri" data-a="gen" ${G&&G.running?"disabled":""}>${G&&G.running?"Génération en cours…":"Générer le PDF"}</button>
+          <button class="btn" data-a="exportp" data-id="${p.id}">Exporter le projet</button></div>
+        ${G&&G.url?`<div class="alert ok row" style="justify-content:space-between"><span><b>${esc(G.name)}</b> · ${G.pages} pages · ${kb(G.size)}</span><span class="row"><a class="btn sm pri" href="${G.url}" download="${esc(G.name)}">Télécharger</a><a class="btn sm" href="${G.url}" target="_blank" rel="noopener">Ouvrir</a></span></div>`:""}
+        ${G&&G.log.length?`<div class="log" aria-live="polite">${esc(G.log.join("\n"))}</div>`:""}
+      </div>
+      <div class="card"><h2>Points de contrôle</h2><ul class="checks">${[...miss.sort((a,b)=>(a.lvl==="bad"?0:1)-(b.lvl==="bad"?0:1)),...c.filter(x=>x.ok)].map(x=>`<li class="${x.ok?"ok":x.lvl}"><span class="d">${x.ok?"✓":x.lvl==="bad"?"!":"•"}</span><span>${esc(x.msg)}${x.ok?"":` · <a href="${stepLink(x)}">compléter</a>`}</span></li>`).join("")}</ul></div>
+    </div>
+    <div class="card"><h2>Contenu du dossier</h2><ul class="toc"><li><b>—</b>Page de garde</li><li><b>—</b>Sommaire</li>${pl.map((c,i)=>`<li><b>${String(i+1).padStart(2,"0")}</b>${esc(c.t)}</li>${c.s.slice(0,8).map(s=>`<li class="s">${esc(s)}</li>`).join("")}${c.s.length>8?`<li class="s">… et ${c.s.length-8} autre(s)</li>`:""}`).join("")}</ul></div>
+  </div>`;
+}
+
+/* ---------- Bibliothèque ---------- */
+function viewBiblio(){
+  const q=S.libq.trim().toLowerCase();
+  const items=S.lib.map((x,i)=>[x,i]).filter(([x])=>!q||[x.nom,x.fabricant,x.reference,x.categorie,x.dtu].join(" ").toLowerCase().includes(q));
+  const nDocs=S.lib.reduce((a,x)=>a+x.docs.length,0);
+  return `<section class="stack">
+    <div class="head"><div class="stack" style="gap:4px"><h1>Bibliothèque produits</h1><p class="muted">Les produits utilisés par MAGENCIA et leurs fiches techniques. Un produit ajouté à un lot apporte ses documents dans le DOE.</p></div>
+      <div class="row"><span class="badge">${S.lib.length} produits · ${nDocs} documents</span><button class="btn pri" data-a="addprod">Nouveau produit</button></div></div>
+    ${S.lib.length?`<input type="search" id="libq" placeholder="Rechercher un produit, un fabricant, un DTU…" value="${esc(S.libq)}" aria-label="Rechercher dans la bibliothèque">`:`<div class="card"><h2>Démarrer</h2><p class="hint">Chargez ${SEED.length} produits courants (plâtrerie, isolation, peinture, sols, faux plafonds, menuiserie) avec leur DTU, puis complétez fabricant, référence et fiches techniques.</p><div><button class="btn" data-a="seed">Charger les produits courants</button></div></div>`}
+    <div class="libgrid">${items.map(([x,i])=>`<div class="card">
+      <div class="row" style="justify-content:space-between"><h3>${esc(x.nom||"Nouveau produit")}</h3>${S.confirm===x.id?`<span class="row"><button class="btn sm danger" data-a="delprod" data-i="${i}">Confirmer</button><button class="btn sm" data-a="nodel">Annuler</button></span>`:`<button class="link bad" data-a="askdel" data-id="${x.id}">Supprimer</button>`}</div>
+      <div class="grid">${fi("Nom du produit",i+".nom",{s:"lib",cls:"full"})}${fi("Catégorie",i+".categorie",{s:"lib",attrs:'list="cats"'})}${fi("Fabricant",i+".fabricant",{s:"lib"})}${fi("Référence",i+".reference",{s:"lib"})}${fi("DTU / norme",i+".dtu",{s:"lib"})}${fi("Classement",i+".classement",{s:"lib"})}</div>
+      <div class="rows">${x.docs.map((d,di)=>docRow(d,`${i}.docs.${di}`,"lib")).join("")||`<p class="hint">Aucune fiche technique.</p>`}</div>
+      <div>${up("+ Joindre un document",`data-up="refs" data-s="lib" data-path="${i}.docs"`)}</div>
+    </div>`).join("")}</div>
+    <datalist id="cats">${[...new Set(S.lib.map(x=>x.categorie).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+  </section>`;
+}
+
+/* ---------- Entreprise ---------- */
+function viewEntreprise(){
+  const E=S.ent;
+  return `<section class="stack">
+    <div class="head"><div class="stack" style="gap:4px"><h1>Entreprise</h1><p class="muted">Identité reprise sur la page de garde, les en-têtes, les attestations de pose et le chapitre garanties.</p></div></div>
+    <div class="card"><h2>Logo et couleur</h2>
+      <div class="row" style="gap:16px">${E.logo?`<img class="logo-prev" data-fid="${E.logo.fileId}" alt="Logo ${esc(E.nom)}">`:`<span class="hint">Aucun logo : le nom ${esc(E.nom)} est écrit à sa place.</span>`}
+        <span class="row">${up(E.logo?"Changer le logo":"Ajouter le logo",'data-up="entimg" data-key="logo"',{accept:"image/*",multi:false})}${E.logo?`<button class="link bad" data-a="rmentimg" data-key="logo">Retirer</button>`:""}</span></div>
+      <label class="c">Couleur des documents <input type="color" data-k="couleur" data-s="ent" value="${esc(E.couleur||"#1a3f8f")}"> <span class="mono muted">${esc(E.couleur)}</span></label>
+    </div>
+    <div class="card"><h2>Identité</h2><div class="grid">
+      ${fi("Raison sociale","nom",{s:"ent"})}${fi("Forme juridique","forme",{s:"ent",ph:"ex. SAS"})}${fi("Capital social","capital",{s:"ent",ph:"ex. 10 000 €"})}
+      ${fi("SIRET","siret",{s:"ent",attrs:'inputmode="numeric"'})}${fi("RCS","rcs",{s:"ent",ph:"ex. Paris B 123 456 789"})}${fi("N° de TVA","tva",{s:"ent"})}
+      ${fi("Adresse","adresse",{s:"ent",cls:"full"})}${fi("Code postal","cp",{s:"ent"})}${fi("Ville","ville",{s:"ent"})}
+      ${fi("Téléphone","tel",{s:"ent",type:"tel"})}${fi("E-mail","email",{s:"ent",type:"email"})}${fi("Site internet","site",{s:"ent"})}
+    </div></div>
+    <div class="card"><h2>Assurances</h2><div class="grid">
+      ${fi("Assureur décennale","assureur",{s:"ent"})}${fi("N° de police décennale","police",{s:"ent"})}${fi("Couverture géographique","couverture",{s:"ent"})}${fi("Assureur RC professionnelle (si différent)","rcpro",{s:"ent"})}
+    </div></div>
+    <div class="card"><h2>Signature des attestations</h2><div class="grid">
+      ${fi("Signataire","signataire",{s:"ent",ph:"Prénom Nom"})}${fi("Fonction","fonction",{s:"ent"})}
+    </div>
+    <div class="row" style="gap:16px">${E.cachet?`<img class="logo-prev" data-fid="${E.cachet.fileId}" alt="Cachet et signature">`:`<span class="hint">Image du cachet et de la signature (facultatif, fond blanc ou transparent). Elle est apposée sur chaque attestation de pose.</span>`}
+      <span class="row">${up(E.cachet?"Changer l'image":"Ajouter cachet et signature",'data-up="entimg" data-key="cachet"',{accept:"image/*",multi:false})}${E.cachet?`<button class="link bad" data-a="rmentimg" data-key="cachet">Retirer</button>`:""}</span></div></div>
+  </section>`;
+}
+
+/* ================================================================
+   ÉVÉNEMENTS
+   ================================================================ */
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.id==="libq"){ S.libq=el.value; const pos=el.selectionStart; render(); const n=$("#libq"); if(n){ n.focus(); n.setSelectionRange(pos,pos);} return; }
+  const k=el.dataset.k; if(!k) return;
+  const s=el.dataset.s||"p", root=scopeRoot(s); if(!root) return;
+  setPath(root,k,el.type==="checkbox"?el.checked:el.value); touch(s);
+  if(el.hasAttribute("data-rr")) el.type==="checkbox"||el.tagName==="SELECT"?render():renderSoon();
+});
+document.addEventListener("toggle",e=>{ const d=e.target; if(d.matches&&d.matches("details.lot")){ d.open?S.open.add(d.dataset.lot):S.open.delete(d.dataset.lot); } },true);
+document.addEventListener("change",async e=>{
+  const el=e.target;
+  if(el.dataset.on==="addmat"){ const li=+el.dataset.li, v=el.value; if(!v) return; const l=S.p.lots[li];
+    if(v==="__libre") l.materiaux.push({id:uid(),productId:null,nom:"",fabricant:"",reference:"",localisation:l.localisation||"",classement:"",docs:[]});
+    else { const pr=prod(v); l.materiaux.push({id:uid(),productId:pr.id,nom:pr.nom,fabricant:pr.fabricant,reference:pr.reference,localisation:l.localisation||"",classement:pr.classement||"",docs:[]});
+      if(pr.dtu&&!String(l.normes||"").includes(pr.dtu.split(" /")[0])) l.normes=[l.normes,pr.dtu].filter(Boolean).join(" ; "); }
+    S.open.add(l.id); touch("p"); render(); return; }
+  if(el.type!=="file"||!el.dataset.up) return;
+  const files=[...el.files]; el.value=""; if(!files.length) return;
+  const kind=el.dataset.up;
+  try{
+    if(kind==="import"||kind==="restore"){ await importJSON(files[0],kind==="restore"); return; }
+    setSaved("Import des fichiers…");
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    const errs=[];
+    if(kind==="refs"){ const s=el.dataset.s||"p", root=scopeRoot(s), arr=getPath(root,el.dataset.path)||[]; if(!getPath(root,el.dataset.path)) setPath(root,el.dataset.path,arr);
+      for(const f of files){ try{ const r=await ingest(f,"doc"); r.type=s==="lib"?"Fiche technique":guessType(f.name); arr.push(r); }catch(x){ errs.push(x.message); } } touch(s); }
+    else if(kind==="photos"){ for(const f of files){ try{ const r=await ingest(f,"photo"); S.p.photos.push({fileId:r.fileId,legende:"",lotId:""}); }catch(x){ errs.push(x.message); } } touch("p"); }
+    else if(kind==="cover"){ const r=await ingest(files[0],"photo"); S.p.photos.unshift({fileId:r.fileId,legende:"Vue générale",lotId:""}); S.p.op.coverId=r.fileId; touch("p"); }
+    else if(kind==="entimg"){ const r=await ingest(files[0],"logo"); S.ent[el.dataset.key]={fileId:r.fileId,mime:r.mime}; touch("ent"); }
+    await flush(); render();
+    if(errs.length) toast(errs.join(" · ")); else toast(files.length>1?`${files.length} fichiers ajoutés`:"Fichier ajouté");
+  }catch(x){ console.error(x); toast(x.message||String(x)); setSaved(""); }
+});
+function guessType(n){ n=n.toLowerCase(); if(/\bpv\b|proc[eè]s|classement|essai|rapport/.test(n)) return "PV de classement / d'essai"; if(/fds|s[ée]curit/.test(n)) return "Fiche de données de sécurité"; if(/\bat\b|dta|avis/.test(n)) return "Avis technique / DTA"; if(/notice|pose|mise en/.test(n)) return "Notice de pose"; if(/entretien/.test(n)) return "Notice d'entretien"; if(/certif|label|cstb|acermi/.test(n)) return "Certificat / label"; return "Fiche technique"; }
+
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]"); if(!el) return;
+  const a=el.dataset.a, p=S.p;
+  if(a!=="openp") e.preventDefault();
+  if(a==="openp"){ if(e.target.closest("button,a,label")&&e.target.closest("[data-a]")!==el) return; location.hash=`#/p/${el.dataset.id}/chantier`; return; }
+  e.stopPropagation();
+  if(a==="newp"){ const np=newProject(); await DB.put("projects",np); location.hash=`#/p/${np.id}/chantier`; }
+  else if(a==="askdel"){ S.confirm=el.dataset.id; render(); }
+  else if(a==="nodel"){ S.confirm=null; render(); }
+  else if(a==="delp"){ await DB.del("projects",el.dataset.id); S.confirm=null; await loadList(); render(); gc().then(showStorage).catch(()=>{}); toast("DOE supprimé"); }
+  else if(a==="dup"){ const src=await DB.get("projects",el.dataset.id); const c=JSON.parse(JSON.stringify(src)); c.id=uid(); c.createdAt=c.updatedAt=Date.now(); c.op.nom=(c.op.nom||"Chantier")+" (copie)"; c.lots.forEach(l=>l.id=uid()); await DB.put("projects",c); await loadList(); render(); toast("DOE dupliqué"); }
+  else if(a==="exportp"){ await flush(); await exportProject(el.dataset.id); }
+  else if(a==="backup"){ await flush(); await exportAll(); }
+  else if(a==="openf"){ const u=await fileUrl(el.dataset.f); if(u) window.open(u,"_blank","noopener"); else toast("Fichier introuvable"); }
+  else if(a==="rm"){ const root=scopeRoot(el.dataset.s||"p"), path=el.dataset.path, ks=path.split("."), i=+ks.pop(), arr=getPath(root,ks.join("."));
+    const gone=arr[i]; arr.splice(i,1); if(path.startsWith("photos.")&&gone&&p.op.coverId===gone.fileId) p.op.coverId=null; touch(el.dataset.s||"p"); render(); }
+  else if(a==="addinter"){ p.intervenants.push({role:"",societe:"",contact:"",tel:"",email:""}); touch("p"); render(); }
+  else if(a==="addlot"){ const l=newLot(p.lots.length+1); p.lots.push(l); S.open.add(l.id); touch("p"); render(); setTimeout(()=>{ const d=document.querySelector(`details[data-lot="${l.id}"]`); if(d){ d.scrollIntoView({behavior:"smooth",block:"start"}); const i=d.querySelector('input[data-k$=".designation"]'); i&&i.focus({preventScroll:true}); } },50); }
+  else if(a==="duplot"){ const src=p.lots[+el.dataset.li]; const c=JSON.parse(JSON.stringify(src)); c.id=uid(); c.designation+=" (copie)"; c.numero=String(p.lots.length+1).padStart(2,"0"); p.lots.splice(+el.dataset.li+1,0,c); S.open.add(c.id); touch("p"); render(); }
+  else if(a==="dellot"){ p.lots.splice(+el.dataset.li,1); S.confirm=null; touch("p"); render(); }
+  else if(a==="mvlot"){ const i=+el.dataset.li, j=i+(+el.dataset.d); if(j<0||j>=p.lots.length) return; [p.lots[i],p.lots[j]]=[p.lots[j],p.lots[i]]; touch("p"); render(); }
+  else if(a==="addtrav"){ p.lots[+el.dataset.li].travaux.push({des:"",qte:"",unite:""}); touch("p"); render(); }
+  else if(a==="paste"){ const li=+el.dataset.li, t=$("#paste-"+li).value; const rows=parseLines(t); if(!rows.length) return toast("Aucune ligne reconnue"); p.lots[li].travaux.push(...rows); touch("p"); render(); toast(`${rows.length} ligne(s) ajoutée(s)`); }
+  else if(a==="entretien"){ const l=p.lots[+el.dataset.li]; const txt=[l.designation,l.description,...l.materiaux.map(m=>m.nom)].join(" "); const hits=ENTRETIEN.filter(([re])=>re.test(txt)).map(x=>x[1]);
+    if(!hits.length) return toast("Aucun texte type pour ce lot : précisez sa désignation (plâtrerie, peinture, sols…)");
+    l.entretien=[l.entretien,...hits.filter(h=>!String(l.entretien||"").includes(h))].filter(Boolean).join("\n\n"); touch("p"); render(); }
+  else if(a==="tolib"){ const m=getPath(p,el.dataset.path); if(!m.nom) return toast("Donnez d'abord un nom au produit"); const pr={id:uid(),nom:m.nom,categorie:"",fabricant:m.fabricant||"",reference:m.reference||"",dtu:"",classement:m.classement||"",docs:m.docs||[]}; S.lib.push(pr); m.productId=pr.id; m.docs=[]; touch("lib"); touch("p"); render(); toast("Produit ajouté à la bibliothèque"); }
+  else if(a==="setcover"){ p.op.coverId=el.dataset.f; touch("p"); render(); }
+  else if(a==="nocover"){ p.op.coverId=null; touch("p"); render(); }
+  else if(a==="mvph"){ const i=+el.dataset.i, j=i+(+el.dataset.d); if(j<0||j>=p.photos.length) return; [p.photos[i],p.photos[j]]=[p.photos[j],p.photos[i]]; touch("p"); render(); }
+  else if(a==="addprod"){ S.lib.unshift({id:uid(),nom:"",categorie:"",fabricant:"",reference:"",dtu:"",classement:"",docs:[]}); S.libq=""; touch("lib"); render(); const i=document.querySelector('input[data-k="0.nom"]'); i&&i.focus(); }
+  else if(a==="delprod"){ const i=+el.dataset.i, id=S.lib[i].id; S.lib.splice(i,1); S.confirm=null; touch("lib");
+    for(const pr of await DB.all("projects")){ let ch=false; pr.lots.forEach(l=>l.materiaux.forEach(m=>{ if(m.productId===id){ m.productId=null; ch=true; } })); if(ch){ if(S.p&&S.p.id===pr.id) S.p=pr; await DB.put("projects",pr); } }
+    render(); toast("Produit supprimé"); }
+  else if(a==="seed"){ S.lib.push(...SEED.map(([nom,categorie,fabricant,reference,dtu,classement])=>({id:uid(),nom,categorie,fabricant,reference,dtu,classement,docs:[]}))); touch("lib"); render(); }
+  else if(a==="rmentimg"){ S.ent[el.dataset.key]=null; touch("ent"); render(); }
+  else if(a==="gen"){ await flush(); generate(); }
+});
+function parseLines(txt){
+  const isNum=s=>/^-?\d[\d\s  .]*([,.]\d+)?$/.test(s);
+  return String(txt||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    let parts=l.split(/\t|;/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length<2) parts=l.split(/\s{2,}/).map(s=>s.trim()).filter(Boolean);
+    if(parts.length<2){ const m=/^(.*?)\s+(\d[\d\s.,]*)\s*(m²|m2|m³|m3|ml|u|ens|ff|forfait|h|kg|pce|m)\.?$/i.exec(l); if(m) parts=[m[1],m[2],m[3]]; }
+    const texts=parts.filter(s=>!isNum(s)&&!UNITS.test(s));
+    const des=(texts.sort((a,b)=>b.length-a.length)[0]||l).replace(/^\d+(\.\d+)*\s+/,"");
+    const di=parts.indexOf(texts[0]); const after=parts.slice(Math.max(0,parts.findIndex(x=>x===des||x.endsWith(des)))+1);
+    const qte=(after.find(isNum)||"").replace(/[\s  ]/g,"");
+    const unite=parts.find(s=>UNITS.test(s))||"";
+    return {des,qte,unite:unite.replace(/^m2$/i,"m²").replace(/^m3$/i,"m³")};
+  }).filter(r=>r.des&&!/^(total|sous-total|tva|montant)/i.test(r.des));
+}
+
+/* ---------- Export / import ---------- */
+async function packFiles(ids){ const out=[]; for(const id of ids){ const f=await DB.get("files",id); if(f) out.push({id:f.id,name:f.name,mime:f.mime,size:f.size,data:await b64(f.blob)}); } return out; }
+async function exportProject(id){
+  toast("Préparation de l'export…");
+  const p=await DB.get("projects",id); const pids=new Set(); p.lots.forEach(l=>l.materiaux.forEach(m=>m.productId&&pids.add(m.productId)));
+  const lib=S.lib.filter(x=>pids.has(x.id)); const ids=refsIn([p,lib]);
+  const data={format:"magencia-doe",version:1,kind:"project",exportedAt:new Date().toISOString(),project:p,library:lib,files:await packFiles(ids)};
+  download(new Blob([JSON.stringify(data)],{type:"application/json"}),`DOE_${slug(p.op.nom)}_${today()}.json`);
+}
+async function exportAll(){
+  toast("Préparation de la sauvegarde…");
+  const projects=await DB.all("projects"); const ids=await DB.keys("files");
+  const data={format:"magencia-doe",version:1,kind:"backup",exportedAt:new Date().toISOString(),ent:S.ent,library:S.lib,projects,files:await packFiles(ids)};
+  download(new Blob([JSON.stringify(data)],{type:"application/json"}),`MAGENCIA_DOE_sauvegarde_${today()}.json`);
+}
+async function importJSON(file,restore){
+  let d; try{ d=JSON.parse(await file.text()); }catch(e){ throw new Error("Fichier illisible : ce n'est pas un export MAGENCIA DOE."); }
+  if(!d||d.format!=="magencia-doe") throw new Error("Ce fichier n'est pas un export MAGENCIA DOE.");
+  for(const f of d.files||[]){ if(!(await DB.get("files",f.id))) await DB.put("files",{id:f.id,name:f.name,mime:f.mime,size:f.size,blob:unb64(f.data,f.mime)}); }
+  for(const x of d.library||[]){ if(!S.lib.some(y=>y.id===x.id)) S.lib.push(x); } await DB.put("kv",S.lib,"lib");
+  const projects=d.kind==="backup"?d.projects:[d.project]; let n=0;
+  for(const p of projects){ if(!p) continue; if(await DB.get("projects",p.id)){ if(d.kind==="backup") continue; p.id=uid(); p.op.nom+=" (importé)"; } await DB.put("projects",p); n++; }
+  if(d.kind==="backup"&&d.ent&&(restore||!S.ent.siret)){ S.ent={...ENT_DEFAULT,...d.ent}; await DB.put("kv",S.ent,"ent"); }
+  await loadList(); render(); toast(`${n} DOE importé(s)`);
+}
+async function loadList(){ S.list=(await DB.all("projects")).sort((a,b)=>b.updatedAt-a.updatedAt); }
+async function showStorage(){ const el=$("#storage"); if(!el||!navigator.storage||!navigator.storage.estimate) return; try{ const e=await navigator.storage.estimate(); el.textContent=`Espace utilisé : ${kb(e.usage||0)}${e.quota?" sur "+kb(e.quota)+" disponibles":""}.`; }catch(_){} }
+
+/* ---------- Navigation ---------- */
+async function route(){
+  await flush();
+  const parts=(location.hash.slice(1)||"/").split("/").filter(Boolean);
+  const prevView=S.view, prevStep=S.step; S.confirm=null;
+  if(parts[0]==="p"){
+    if(!S.p||S.p.id!==parts[1]){ S.p=await DB.get("projects",parts[1]); S.open=new Set(); if(!S.p){ location.hash="#/"; return; } }
+    S.view="project"; S.step=STEPS.some(s=>s[0]===parts[2])?parts[2]:"chantier";
+  } else if(parts[0]==="biblio"){ S.view="biblio"; }
+  else if(parts[0]==="entreprise"){ S.view="entreprise"; }
+  else { S.view="home"; S.p=null; await loadList(); }
+  render(); if(prevView!==S.view||prevStep!==S.step) window.scrollTo(0,0);
+  if(S.view==="home") showStorage();
+}
+
+/* ================================================================
+   GÉNÉRATION DU PDF
+   ================================================================ */
+async function generate(){
+  const p=S.p; if(S.gen&&S.gen.url) URL.revokeObjectURL(S.gen.url);
+  const G=S.gen={pid:p.id,running:true,log:["Préparation du dossier…"]}; render();
+  const log=m=>{ G.log.push(m); const el=document.querySelector(".log"); if(el){ el.textContent=G.log.join("\n"); el.scrollTop=el.scrollHeight; } else render(); };
+  try{
+    const t0=performance.now();
+    const bytes=await buildDOE(p,log);
+    const blob=new Blob([bytes],{type:"application/pdf"});
+    G.url=URL.createObjectURL(blob); G.size=blob.size; G.name=`DOE_${slug(S.ent.nom)}_${slug(p.op.nom)}_ind${slug(p.op.indice||"A")}.pdf`;
+    G.pages=(await PDFLib.PDFDocument.load(bytes,{updateMetadata:false})).getPageCount();
+    log(`Terminé en ${((performance.now()-t0)/1000).toFixed(1).replace(".",",")} s : ${G.pages} pages.`);
+  }catch(e){ console.error(e); log("Erreur : "+(e.message||e)); toast("La génération a échoué"); }
+  G.running=false; render();
+}
+
+async function buildDOE(p,log){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const E=S.ent, o=p.op, opt=p.options||{};
+  const pdf=await PDFDocument.create();
+  pdf.setTitle(`DOE – ${o.nom||"Chantier"}`); pdf.setAuthor(E.nom||"MAGENCIA"); pdf.setSubject("Dossier des Ouvrages Exécutés"); pdf.setCreator("MAGENCIA DOE"); pdf.setProducer("MAGENCIA DOE"); pdf.setCreationDate(new Date()); pdf.setLanguage("fr-FR");
+  const F={r:await pdf.embedFont(StandardFonts.Helvetica),b:await pdf.embedFont(StandardFonts.HelveticaBold),i:await pdf.embedFont(StandardFonts.HelveticaOblique)};
+
+  /* Texte : les polices standard PDF n'encodent que le jeu WinAnsi */
+  const SUB={"→":"->","←":"<-","≥":">=","≤":"<=","✓":"x","✔":"x","≈":"~","−":"-","‐":"-","‑":"-","⁄":"/","₂":"2","∅":"diam."};
+  const okc=new Map();
+  const T=s=>{ s=String(s??"").replace(/\r/g,"").replace(/[      \t]/g," ").replace(/[‘’ʼ′]/g,"'").replace(/[“”„″]/g,'"');
+    let out=""; for(const ch of s){ if(ch==="\n"){ out+=ch; continue; } let ok=okc.get(ch); if(ok===undefined){ try{ F.r.encodeText(ch); ok=true; }catch(_){ ok=false; } okc.set(ch,ok); } out+=ok?ch:(SUB[ch]??""); } return out; };
+  const wid=(t,f,sz)=>f.widthOfTextAtSize(t,sz);
+  function wrap(text,font,size,maxW){
+    const out=[];
+    for(const para of T(text).split("\n")){
+      if(!para.trim()){ out.push(""); continue; }
+      let line="";
+      for(const w of para.split(/ +/)){
+        const t=line?line+" "+w:w;
+        if(wid(t,font,size)<=maxW){ line=t; continue; }
+        if(line) out.push(line);
+        if(wid(w,font,size)>maxW){ let cur=""; for(const ch of w){ if(wid(cur+ch,font,size)>maxW){ out.push(cur); cur=ch; } else cur+=ch; } line=cur; }
+        else line=w;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  const fit=(t,font,size,maxW)=>{ t=T(t); if(wid(t,font,size)<=maxW) return t; while(t.length&&wid(t+"…",font,size)>maxW) t=t.slice(0,-1); return t+"…"; };
+
+  /* Couleurs */
+  const hx=/^#?([0-9a-f]{6})$/i.exec(E.couleur||""); const n=parseInt(hx?hx[1]:"1a3f8f",16); const cc=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];
+  const C=rgb(...cc), tint=t=>rgb(cc[0]+(1-cc[0])*t,cc[1]+(1-cc[1])*t,cc[2]+(1-cc[2])*t);
+  const SOFT=tint(.9), SOFT2=rgb(.965,.97,.978), INK=rgb(.08,.11,.17), MUT=rgb(.37,.41,.48), LINE=rgb(.79,.82,.86), WHITE=rgb(1,1,1);
+
+  /* Images */
+  const imgCache={};
+  async function embedFile(id){ if(!id) return null; if(id in imgCache) return imgCache[id]; const f=await DB.get("files",id); if(!f){ log("Image introuvable."); return imgCache[id]=null; }
+    try{ const b=new Uint8Array(await f.blob.arrayBuffer()); return imgCache[id]=/png/i.test(f.mime)?await pdf.embedPng(b):await pdf.embedJpg(b); }
+    catch(e){ log("Image illisible : "+f.name); return imgCache[id]=null; } }
+  const logo=E.logo?await embedFile(E.logo.fileId):null;
+  const cachet=E.cachet?await embedFile(E.cachet.fileId):null;
+  const sizeIn=(img,w,h)=>{ const r=Math.min(w/img.width,h/img.height); return {width:img.width*r,height:img.height*r}; };
+
+  /* Mise en page */
+  const W=595.28,H=841.89,M=48,TOP=H-82,BOT=66,TW=W-2*M;
+  const meta=[]; let page=null, y=0, idx=-1;
+  const site=[o.adresse,[o.cp,o.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  function header(pg){
+    pg.drawRectangle({x:0,y:H-5,width:W,height:5,color:C});
+    let lx=M;
+    if(logo){ const s=sizeIn(logo,110,26); pg.drawImage(logo,{x:M,y:H-26-s.height/2,...s}); lx=M+s.width+10; }
+    else { pg.drawText(T(E.nom||"MAGENCIA"),{x:M,y:H-32,size:13,font:F.b,color:C}); lx=M+wid(T(E.nom||"MAGENCIA"),F.b,13)+10; }
+    const k="DOSSIER DES OUVRAGES EXÉCUTÉS"; pg.drawText(k,{x:W-M-wid(k,F.b,7),y:H-24,size:7,font:F.b,color:C});
+    const t=fit(o.nom||"",F.b,9,W-M-lx-20); pg.drawText(t,{x:W-M-wid(t,F.b,9),y:H-36,size:9,font:F.b,color:INK});
+    pg.drawLine({start:{x:M,y:H-50},end:{x:W-M,y:H-50},thickness:.6,color:LINE});
+  }
+  function addPage(kind="gen",label=""){ page=pdf.addPage([W,H]); meta.push({kind,label}); idx=pdf.getPageCount()-1; if(kind==="gen") header(page); y=TOP; return page; }
+  function need(h){ if(y-h<BOT) addPage(); }
+  function text(s,{x=M,size=10,font=F.r,color=INK,maxW=TW,lh=1.38,gap=0}={}){ for(const l of wrap(s,font,size,maxW)){ need(size*lh); page.drawText(l,{x,y:y-size,size,font,color}); y-=size*lh; } y-=gap; }
+  const toc=[]; const mark=(lvl,label,num="")=>toc.push({lvl,label:T(label),num,idx});
+  function h2(t,{num="",tocLvl=null}={}){ need(60); y-=6; const label=(num?num+"  ":"")+t;
+    page.drawRectangle({x:M,y:y-16,width:3,height:16,color:C});
+    for(const l of wrap(label,F.b,13.5,TW-12)){ page.drawText(l,{x:M+10,y:y-13,size:13.5,font:F.b,color:INK}); y-=18; }
+    y-=6; if(tocLvl!=null) mark(tocLvl,t,num); }
+  function h3(t){ need(40); y-=4; page.drawText(fit(t.toUpperCase(),F.b,8.5,TW),{x:M,y:y-9,size:8.5,font:F.b,color:C}); y-=14; page.drawLine({start:{x:M,y:y+2},end:{x:W-M,y:y+2},thickness:.5,color:LINE}); y-=4; }
+  function table(cols,rows,{size=8.6,head=true,keyFill=false,minRow=0}={}){
+    const ws=cols.map(c=>c.w*TW), pad=4.5, lh=size*1.3;
+    const cellLines=(r)=>cols.map((c,i)=>wrap(r[i]??"",(keyFill&&i===0)||c.bold?F.b:F.r,size,ws[i]-2*pad).slice(0,45));
+    const drawHead=()=>{ if(!head) return; const ls=cols.map((c,i)=>wrap(c.label,F.b,size-.6,ws[i]-2*pad)); const h=Math.max(...ls.map(l=>l.length))*lh+2*pad;
+      need(h+lh*2+2*pad); page.drawRectangle({x:M,y:y-h,width:TW,height:h,color:C}); let x=M;
+      ls.forEach((L,i)=>{ L.forEach((l,j)=>{ const xx=cols[i].align==="right"?x+ws[i]-pad-wid(l,F.b,size-.6):x+pad; page.drawText(l,{x:xx,y:y-pad-(size-.6)-j*lh+1,size:size-.6,font:F.b,color:WHITE}); }); x+=ws[i]; }); y-=h; };
+    drawHead();
+    rows.forEach((r,ri)=>{
+      const ls=cellLines(r); const h=Math.max(minRow,Math.max(1,...ls.map(l=>l.length))*lh+2*pad);
+      if(y-h<BOT){ addPage(); drawHead(); }
+      if(keyFill) page.drawRectangle({x:M,y:y-h,width:ws[0],height:h,color:SOFT});
+      else if(ri%2) page.drawRectangle({x:M,y:y-h,width:TW,height:h,color:SOFT2});
+      let x=M;
+      ls.forEach((L,i)=>{ const f=(keyFill&&i===0)||cols[i].bold?F.b:F.r; const col=cols[i].color||((keyFill&&i===0)?C:INK);
+        L.forEach((l,j)=>{ const xx=cols[i].align==="right"?x+ws[i]-pad-wid(l,f,size):x+pad; page.drawText(l,{x:xx,y:y-pad-size-j*lh+1.5,size,font:f,color:col}); }); x+=ws[i]; });
+      if(keyFill){ page.drawRectangle({x:M,y:y-h,width:TW,height:h,borderColor:LINE,borderWidth:.5}); page.drawLine({start:{x:M+ws[0],y},end:{x:M+ws[0],y:y-h},thickness:.5,color:LINE}); }
+      else page.drawLine({start:{x:M,y:y-h},end:{x:W-M,y:y-h},thickness:.4,color:LINE});
+      y-=h;
+    });
+    y-=10;
+  }
+  const kv=(rows,w=.34)=>table([{w},{w:1-w}],rows.filter(r=>r[1]!==null&&r[1]!==undefined),{head:false,keyFill:true,size:9});
+
+  /* Chapitres */
+  let chapN=0;
+  function chapter(title,items,{bare=false}={}){
+    chapN++; const num=String(chapN).padStart(2,"0");
+    if(opt.intercalaires!==false){
+      addPage("div"); mark(0,title,num);
+      page.drawRectangle({x:0,y:0,width:22,height:H,color:C});
+      page.drawText(num,{x:M+20,y:H-330,size:110,font:F.b,color:tint(.82)});
+      let yy=H-372; for(const l of wrap(title,F.b,30,TW-40)){ page.drawText(l,{x:M+20,y:yy,size:30,font:F.b,color:INK}); yy-=36; }
+      page.drawRectangle({x:M+22,y:yy+8,width:60,height:3,color:C}); yy-=22;
+      const list=items.slice(0,26); for(const it of list){ for(const l of wrap(it,F.r,10.5,TW-60).slice(0,2)){ page.drawText(l,{x:M+22,y:yy,size:10.5,font:F.r,color:MUT}); yy-=15; } }
+      if(items.length>list.length) page.drawText(T(`… et ${items.length-list.length} autre(s)`),{x:M+22,y:yy,size:10.5,font:F.i,color:MUT});
+      const k=T((E.nom||"MAGENCIA")+" · "+(o.nom||"")); page.drawText(fit(k,F.r,8,TW-40),{x:M+22,y:BOT+10,size:8,font:F.r,color:MUT});
+      if(!bare) addPage();
+    } else { addPage(); mark(0,title,num); need(50);
+      page.drawText(num,{x:M,y:y-22,size:22,font:F.b,color:C}); for(const l of wrap(title,F.b,20,TW-50)){ page.drawText(l,{x:M+44,y:y-20,size:20,font:F.b,color:INK}); y-=26; } y-=14; }
+    return num;
+  }
+  /* Annexes : intégration des PDF et images */
+  const annexDone=new Map(); let annexN=0;
+  async function annex(ref,label,chNum){
+    if(annexDone.has(ref.fileId)){ return annexDone.get(ref.fileId); }
+    const f=await DB.get("files",ref.fileId);
+    if(!f){ log("Document introuvable : "+(ref.nom||ref.titre)); return null; }
+    annexN++; const code=`${chNum}.${annexN}`; const full=`${code}  ${label}`;
+    const start=pdf.getPageCount();
+    if(/pdf/i.test(f.mime)){
+      try{ const src=await PDFDocument.load(await f.blob.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});
+        const cp=await pdf.copyPages(src,src.getPageIndices()); cp.forEach(pg=>{ pdf.addPage(pg); meta.push({kind:"annex",label:full}); }); idx=pdf.getPageCount()-1; page=null;
+        log(`Annexe ${code} : ${f.name} (${cp.length} p.)`);
+      }catch(e){ console.warn(e); addPage(); h2(label); text(`Ce document n'a pas pu être intégré automatiquement (PDF protégé ou endommagé) : ${f.name}. Il est remis séparément.`,{color:MUT}); log(`⚠ ${f.name} : PDF protégé ou endommagé, page de renvoi insérée.`); }
+    } else {
+      const img=await embedFile(ref.fileId); addPage(); text(full,{font:F.b,size:10.5,gap:6});
+      if(img){ const s=sizeIn(img,TW,y-BOT-6); page.drawImage(img,{x:M+(TW-s.width)/2,y:y-s.height,...s}); page.drawRectangle({x:M+(TW-s.width)/2,y:y-s.height,...s,borderColor:LINE,borderWidth:.5}); }
+      log(`Annexe ${code} : ${f.name}`);
+    }
+    const r={start,code}; annexDone.set(ref.fileId,r); return r;
+  }
+
+  /* ---- 0. Page de garde ---- */
+  log("Page de garde");
+  page=pdf.addPage([W,H]); meta.push({kind:"cover"}); idx=0;
+  const BAND=300;
+  page.drawRectangle({x:0,y:H-BAND,width:W,height:BAND,color:C});
+  page.drawRectangle({x:0,y:H-BAND-4,width:W,height:4,color:tint(.55)});
+  if(logo){ const s=sizeIn(logo,150,46); page.drawRectangle({x:M-12,y:H-48-s.height-12,width:s.width+24,height:s.height+24,color:WHITE}); page.drawImage(logo,{x:M,y:H-48-s.height,...s}); }
+  else page.drawText(T(E.nom||"MAGENCIA"),{x:M,y:H-78,size:26,font:F.b,color:WHITE});
+  const ed=T(`Indice ${o.indice||"A"}${o.dateEdition?" · "+frDate(o.dateEdition):""}`); page.drawText(ed,{x:W-M-wid(ed,F.b,9),y:H-62,size:9,font:F.b,color:tint(.7)});
+  let cy=H-150;
+  page.drawText("DOSSIER DES OUVRAGES EXÉCUTÉS",{x:M,y:cy,size:12,font:F.b,color:tint(.72)}); cy-=12;
+  page.drawRectangle({x:M,y:cy,width:42,height:2.5,color:WHITE}); cy-=30;
+  const tl=wrap(o.nom||"Chantier",F.b,26,TW).slice(0,3); for(const l of tl){ page.drawText(l,{x:M,y:cy,size:26,font:F.b,color:WHITE}); cy-=31; }
+  const sub=[o.lotMarche,o.objet].filter(Boolean).join(" – "); for(const l of wrap(sub,F.r,11.5,TW).slice(0,2)){ page.drawText(l,{x:M,y:cy+6,size:11.5,font:F.r,color:tint(.8)}); cy-=16; }
+  let gy=H-BAND-28;
+  const cov=await embedFile(o.coverId||(p.photos[0]&&p.photos[0].fileId));
+  if(cov){ const bh=250; page.drawRectangle({x:M,y:gy-bh,width:TW,height:bh,color:SOFT2}); const s=sizeIn(cov,TW,bh); page.drawImage(cov,{x:M+(TW-s.width)/2,y:gy-bh+(bh-s.height)/2,...s}); gy-=bh+26; }
+  else gy-=10;
+  const cells=[["Maître d'ouvrage",o.moa],["Maître d'œuvre",o.moe],["Adresse du chantier",site],["Réception des travaux",o.dateReception?frDate(o.dateReception)+(o.reserves==="avec"?" (avec réserves"+(o.dateLevee?", levées le "+frDate(o.dateLevee):"")+")":" (sans réserve)"):""],["Entreprise",[E.nom,o.lotMarche].filter(Boolean).join(" – ")],["Marché",[o.marche&&"N° "+o.marche,num(o.montantHT)!=null&&euros(o.montantHT)+" HT"].filter(Boolean).join(" · ")]];
+  const cw=(TW-20)/2;
+  for(let i=0;i<cells.length;i+=2){
+    let rowH=0;
+    for(let j=0;j<2;j++){ const c=cells[i+j]; if(!c) continue; const x=M+j*(cw+20); const lines=wrap(c[1]||"—",F.r,10.5,cw).slice(0,2);
+      page.drawText(T(c[0].toUpperCase()),{x,y:gy,size:7.2,font:F.b,color:C});
+      lines.forEach((l,k)=>page.drawText(l,{x,y:gy-14-k*13,size:10.5,font:k?F.r:F.b,color:c[1]?INK:MUT}));
+      rowH=Math.max(rowH,14+lines.length*13); }
+    gy-=rowH+14;
+    if(gy<120) break;
+  }
+  const legal=[[E.nom,E.forme].filter(Boolean).join(" ")+(E.capital?" au capital de "+E.capital:""),[E.adresse,[E.cp,E.ville].filter(Boolean).join(" ")].filter(Boolean).join(", "),E.siret&&"SIRET "+E.siret,E.rcs&&"RCS "+E.rcs,E.tva&&"TVA "+E.tva].filter(Boolean).join(" – ");
+  const contact=[E.tel&&"Tél. "+E.tel,E.email,E.site].filter(Boolean).join(" · ");
+  page.drawLine({start:{x:M,y:78},end:{x:W-M,y:78},thickness:.6,color:LINE});
+  wrap(legal,F.r,7.5,TW).slice(0,2).forEach((l,i)=>page.drawText(l,{x:M,y:64-i*10,size:7.5,font:F.r,color:MUT}));
+  if(contact) page.drawText(fit(contact,F.b,7.5,TW),{x:M,y:42,size:7.5,font:F.b,color:INK});
+
+  /* ---- 1. Identification ---- */
+  log("Identification de l'opération");
+  const ch1=chapter("Identification de l'opération",["Fiche d'identification de l'opération","Intervenants","Entreprise titulaire"]);
+  h2("Fiche d'identification",{num:ch1+".1",tocLvl:1});
+  kv([["Opération",o.nom],["Désignation des travaux",o.objet],["Adresse du chantier",site],["Maître d'ouvrage",o.moa],["Maître d'œuvre",o.moe||"—"],["N° de marché / commande",o.marche||"—"],["Lot du marché",o.lotMarche||"—"],
+    ["Montant HT des travaux",num(o.montantHT)!=null?euros(o.montantHT):"—"],["Ordre de service",frDate(o.dateOS)||"—"],["Période des travaux",[o.dateDebut&&"du "+frDate(o.dateDebut),o.dateFin&&"au "+frDate(o.dateFin)].filter(Boolean).join(" ")||"—"],
+    ["Réception des travaux",o.dateReception?frDate(o.dateReception)+(o.reserves==="avec"?" – avec réserves":" – sans réserve"):"—"],o.reserves==="avec"?["Levée des réserves",frDate(o.dateLevee)||"à venir"]:["",null],
+    ["Indice du dossier",`${o.indice||"A"} du ${frDate(o.dateEdition)||frDate(today())}`],["Établi par",o.responsable||E.signataire||"—"]]);
+  const inter=p.intervenants.filter(i=>i.societe);
+  if(inter.length){ h2("Intervenants",{num:ch1+".2",tocLvl:1});
+    table([{label:"Rôle",w:.2,bold:true},{label:"Société",w:.24},{label:"Contact",w:.18},{label:"Téléphone",w:.15},{label:"E-mail",w:.23}],inter.map(i=>[i.role,i.societe,i.contact,i.tel,i.email])); }
+  h2("Entreprise titulaire",{num:ch1+".3",tocLvl:1});
+  kv([["Raison sociale",[E.nom,E.forme].filter(Boolean).join(" ")],["Adresse",[E.adresse,[E.cp,E.ville].filter(Boolean).join(" ")].filter(Boolean).join(", ")||"—"],["SIRET",E.siret||"—"],["RCS",E.rcs||null],["N° de TVA",E.tva||null],
+    ["Contact",contact||"—"],["Assurance décennale",E.assureur?`${E.assureur} – police n° ${E.police||"—"}`:"—"],["Couverture",E.couverture||null],["Responsable du dossier",o.responsable||E.signataire||"—"]].filter(r=>r[1]!==null));
+
+  /* ---- 2. Description des ouvrages ---- */
+  let bord=null;
+  if(p.lots.length){
+    log("Description des ouvrages");
+    const ch2=chapter("Description des ouvrages exécutés",p.lots.map(l=>`Lot ${l.numero} – ${l.designation}`));
+    p.lots.forEach((l,li)=>{
+      if(li>0) addPage();
+      h2(`Lot ${l.numero} – ${l.designation||""}`,{tocLvl:1});
+      const info=[["Localisation",l.localisation||null],["Normes et DTU",l.normes||null]].filter(r=>r[1]);
+      if(info.length) kv(info,.25);
+      if(l.description){ h3("Description des ouvrages"); text(l.description,{size:9.5,gap:8}); }
+      if(l.travaux.length){ h3("Travaux réalisés et quantités mises en œuvre");
+        table([{label:"N°",w:.08,color:C},{label:"Désignation",w:.66},{label:"Quantité",w:.14,align:"right"},{label:"Unité",w:.12}],l.travaux.map((t,i)=>[`${l.numero}.${i+1}`,t.des,t.qte?String(t.qte).replace(".",","):"",t.unite])); }
+      if(l.materiaux.length){ h3("Matériaux et produits mis en œuvre");
+        table([{label:"Produit",w:.28,bold:true},{label:"Fabricant",w:.16},{label:"Référence",w:.16},{label:"Localisation",w:.2},{label:"Classement",w:.2}],l.materiaux.map(m=>[m.nom,m.fabricant,m.reference,m.localisation,m.classement])); }
+    });
+  }
+
+  /* ---- 3. Attestations de pose ---- */
+  if(opt.attestations!==false&&p.lots.length){
+    log("Attestations de pose");
+    const ch3=chapter("Attestations de pose",p.lots.map(l=>`Attestation de pose – Lot ${l.numero} – ${l.designation}`));
+    p.lots.forEach((l,li)=>{
+      if(li>0) addPage();
+      mark(1,`Attestation de pose – Lot ${l.numero} – ${l.designation}`);
+      const t1="ATTESTATION DE TRAVAUX"; page.drawText(t1,{x:(W-wid(t1,F.b,17))/2,y:y-17,size:17,font:F.b,color:C}); y-=24;
+      const t2="ATTESTATION DE POSE"; page.drawText(t2,{x:(W-wid(t2,F.b,10.5))/2,y:y-10,size:10.5,font:F.b,color:INK}); y-=16;
+      const t3=fit(`Lot ${l.numero} – ${l.designation||""}`,F.r,10,TW); page.drawText(t3,{x:(W-wid(t3,F.r,10))/2,y:y-10,size:10,font:F.r,color:MUT}); y-=24;
+      kv([["Entreprise",[E.nom,E.forme].filter(Boolean).join(" ")+(E.siret?" – SIRET "+E.siret:"")],["Maître d'ouvrage",o.moa||""],["Maître d'œuvre",o.moe||""],["Désignation des travaux",o.objet||o.nom||""],["Désignation de la pose",l.designation||""],
+        ["Lieu des travaux",[o.adresse,o.ville].filter(Boolean).join(", ")],["Code postal",o.cp||""],["Période des travaux",[o.dateDebut&&"du "+frDate(o.dateDebut),o.dateFin&&"au "+frDate(o.dateFin)].filter(Boolean).join(" ")],
+        ["Montant total HT des travaux de l'entreprise",num(o.montantHT)!=null?euros(o.montantHT):""],["S'agit-il d'un accord-cadre ?",o.accordCadre?"Oui":"Non"],
+        ["Travaux sous-traités ?",o.sousTraite?`Oui – montant HT : ${euros(o.montantST)||"—"} – nature : ${o.natureST||"—"}`:"Non"]],.4);
+      text("Travaux réalisés par l'entreprise (hors sous-traitance) et quantités mises en œuvre",{font:F.b,size:9.5,color:C,gap:4});
+      const tr=l.travaux.length?l.travaux:[{des:l.designation,qte:"",unite:""}];
+      table([{label:"N°",w:.09,color:C},{label:"Désignation",w:.65},{label:"Quantité",w:.14,align:"right"},{label:"Unité",w:.12}],tr.map((t,i)=>[`${l.numero}.${i+1}`,t.des,t.qte?String(t.qte).replace(".",","):"",t.unite]),{size:8.4});
+      need(150);
+      const bw=TW*.55, bx=M, by=y, bh=120;
+      page.drawRectangle({x:bx,y:by-bh,width:bw,height:bh,borderColor:LINE,borderWidth:.7});
+      let ty=by-14;
+      for(const ln of wrap("Nous attestons que les travaux ci-dessus ont été effectués selon les règles de l'art et menés régulièrement à bonne fin.",F.r,9,bw-16)){ page.drawText(ln,{x:bx+8,y:ty,size:9,font:F.r,color:INK}); ty-=12; }
+      ty-=6; page.drawText(T(`Fait à ${E.ville||"……………"}, le ${frDate(o.dateReception||o.dateEdition)||"……………"}`),{x:bx+8,y:ty,size:9,font:F.b,color:INK}); ty-=18;
+      if(E.signataire){ page.drawText(T(E.signataire),{x:bx+8,y:ty,size:9.5,font:F.b,color:INK}); ty-=12; }
+      page.drawText(T([E.fonction,E.nom].filter(Boolean).join(", ")),{x:bx+8,y:ty,size:9,font:F.r,color:MUT});
+      const sx=bx+bw+10, sw=TW-bw-10;
+      page.drawRectangle({x:sx,y:by-bh,width:sw,height:bh,borderColor:LINE,borderWidth:.7});
+      page.drawText("Signature et cachet de l'entreprise",{x:sx+8,y:by-13,size:7.5,font:F.r,color:MUT});
+      if(cachet){ const s=sizeIn(cachet,sw-16,bh-28); page.drawImage(cachet,{x:sx+(sw-s.width)/2,y:by-bh+6+(bh-28-s.height)/2,...s}); }
+      y=by-bh-12;
+      const md="Modèle FNTP/SIPE/BDH P2 MO12 V2-18/07/11"; page.drawText(md,{x:W-M-wid(md,F.r,6.5),y,size:6.5,font:F.r,color:MUT}); y-=10;
+    });
+  }
+
+  /* ---- 4. Fiches techniques ---- */
+  const allDocs=p.lots.map(l=>({l,docs:lotDocs(l)})).filter(x=>x.docs.length);
+  if(allDocs.length){
+    log("Fiches techniques et procès-verbaux");
+    const items=[]; const seen=new Set(); allDocs.forEach(({l,docs})=>docs.forEach(d=>{ if(!seen.has(d.fileId)){ seen.add(d.fileId); items.push(`Lot ${l.numero} · ${[d._mat,d.titre].filter(Boolean).join(" – ")} (${d.type||"Fiche technique"})`); } }));
+    const ch4=chapter("Fiches techniques et procès-verbaux",items);
+    h2("Bordereau des fiches techniques et procès-verbaux");
+    const RH=15, nRows=allDocs.reduce((t,x)=>t+x.docs.length,0);
+    const slots=[{i:idx,y}]; let left=nRows-(Math.floor((y-BOT)/RH)-1);
+    while(left>0){ addPage(); slots.push({i:idx,y:TOP}); left-=Math.floor((TOP-BOT)/RH)-1; }
+    const bordRows=[];
+    for(const {l,docs} of allDocs){
+      for(const d of docs){
+        const label=`Lot ${l.numero} – ${[d._mat,d.titre].filter(Boolean).join(" – ")}`;
+        const already=annexDone.has(d.fileId);
+        const r=await annex(d,label,ch4);
+        if(r&&!already){ idx=r.start; mark(1,label,r.code); idx=pdf.getPageCount()-1; }
+        bordRows.push({l,d,r,dup:already});
+      }
+    }
+    bord={slots,rows:bordRows,RH};
+  }
+
+  /* ---- 5. Plans ---- */
+  if(p.docs.plans.length){
+    log("Plans de récolement");
+    const ch=chapter("Plans de récolement",p.docs.plans.map(d=>d.titre||d.nom),{bare:true}); annexN=0;
+    for(const d of p.docs.plans){ const r=await annex(d,d.titre||d.nom,ch); if(r){ idx=r.start; mark(1,d.titre||d.nom,r.code); } }
+  }
+
+  /* ---- 6. Photos ---- */
+  if(opt.photos!==false&&p.photos.length){
+    log("Reportage photographique");
+    const groups=[["","Vue générale"],...p.lots.map(l=>[l.id,`Lot ${l.numero} – ${l.designation}`])].map(([id,t])=>({t,ph:p.photos.filter(x=>(x.lotId||"")===id||(id===""&&x.lotId&&!p.lots.some(l=>l.id===x.lotId)))})).filter(g=>g.ph.length);
+    const ch6=chapter("Reportage photographique",groups.map(g=>`${g.t} (${g.ph.length} photo${g.ph.length>1?"s":""})`));
+    let firstG=true;
+    for(const g of groups){
+      if(!firstG) addPage(); firstG=false;
+      h2(g.t,{tocLvl:1});
+      const sh=(TOP-BOT-40)/2;
+      for(let i=0;i<g.ph.length;i++){
+        const ph=g.ph[i];
+        if(y-sh<BOT) addPage();
+        const img=await embedFile(ph.fileId); const boxH=sh-24;
+        page.drawRectangle({x:M,y:y-boxH,width:TW,height:boxH,color:SOFT2});
+        if(img){ const s=sizeIn(img,TW,boxH); page.drawImage(img,{x:M+(TW-s.width)/2,y:y-boxH+(boxH-s.height)/2,...s}); }
+        const cap=T(`Photo ${i+1}${ph.legende?" – "+ph.legende:""}`);
+        page.drawText(fit(cap,F.i,8.8,TW),{x:M,y:y-boxH-12,size:8.8,font:F.i,color:MUT});
+        y-=sh;
+      }
+    }
+  }
+
+  /* ---- 7. Garanties ---- */
+  if(opt.garanties!==false){
+    log("Garanties, utilisation et entretien");
+    const ch7=chapter("Garanties, utilisation et entretien",["Garanties légales","Tableau des garanties par lot","Assurance de l'entreprise",...(p.lots.some(l=>l.entretien)?["Conseils d'utilisation et d'entretien"]:[]),...p.docs.entretien.map(d=>d.titre||d.nom)]);
+    h2("Garanties légales",{num:ch7+".1",tocLvl:1});
+    text(`Les garanties courent à compter de la réception des travaux${o.dateReception?`, prononcée le ${frDate(o.dateReception)}${o.reserves==="avec"?" avec réserves":" sans réserve"}`:""}.`,{size:9.5,gap:6});
+    table([{label:"Garantie",w:.26,bold:true},{label:"Durée",w:.12},{label:"Objet",w:.62}],[
+      ["Garantie de parfait achèvement (art. 1792-6 du Code civil)","1 an","Réparation de tous les désordres signalés à la réception ou notifiés par écrit dans l'année qui suit."],
+      ["Garantie de bon fonctionnement (art. 1792-3 du Code civil)","2 ans","Éléments d'équipement dissociables de l'ouvrage : remplacement ou réparation en cas de dysfonctionnement."],
+      ["Garantie décennale (art. 1792 et 2270 du Code civil)","10 ans","Dommages compromettant la solidité de l'ouvrage ou le rendant impropre à sa destination."]],{size:8.6});
+    h2("Échéances par lot",{num:ch7+".2",tocLvl:1});
+    table([{label:"Lot",w:.4,bold:true},{label:"Parfait achèvement",w:.2},{label:"Bon fonctionnement",w:.2},{label:"Décennale",w:.2}],garantiesRows(p).map(r=>[r.lot,r.gpa,r.bf,r.dec]));
+    h2("Assurance de l'entreprise",{num:ch7+".3",tocLvl:1});
+    kv([["Entreprise",[E.nom,E.forme].filter(Boolean).join(" ")],["Assureur décennale",E.assureur||"—"],["N° de police",E.police||"—"],["Couverture géographique",E.couverture||"—"],E.rcpro?["RC professionnelle",E.rcpro]:["",null]]);
+    text("L'attestation d'assurance en vigueur à la date d'ouverture du chantier est jointe au chapitre des documents administratifs.",{size:8.8,color:MUT,gap:6});
+    const ent=p.lots.filter(l=>String(l.entretien||"").trim());
+    if(ent.length){ h2("Conseils d'utilisation et d'entretien",{num:ch7+".4",tocLvl:1}); ent.forEach(l=>{ h3(`Lot ${l.numero} – ${l.designation}`); text(l.entretien,{size:9.3,gap:8}); }); }
+    if(String(p.garanties.note||"").trim()){ h3("Informations complémentaires"); text(p.garanties.note,{size:9.3,gap:6}); }
+    annexN=ent.length?4:3;
+    for(const d of p.docs.entretien){ const r=await annex(d,d.titre||d.nom,ch7); if(r){ idx=r.start; mark(1,d.titre||d.nom,r.code); } }
+  }
+
+  /* ---- 8. Réception ---- */
+  if(p.docs.reception.length){
+    log("Réception des travaux");
+    const ch=chapter("Réception des travaux",p.docs.reception.map(d=>d.titre||d.nom),{bare:true}); annexN=0;
+    for(const d of p.docs.reception){ const r=await annex(d,d.titre||d.nom,ch); if(r){ idx=r.start; mark(1,d.titre||d.nom,r.code); } }
+  }
+  /* ---- 9. Administratif ---- */
+  const adm=[...p.docs.assurances,...p.docs.admin];
+  if(adm.length){
+    log("Assurances et documents administratifs");
+    const ch=chapter("Assurances et documents administratifs",adm.map(d=>d.titre||d.nom),{bare:true}); annexN=0;
+    for(const d of adm){ const r=await annex(d,d.titre||d.nom,ch); if(r){ idx=r.start; mark(1,d.titre||d.nom,r.code); } }
+  }
+
+  /* ---- Bordereau des fiches techniques (dessiné après intégration) ---- */
+  /* ---- Sommaire ---- */
+  log("Sommaire et numérotation");
+  const per1=33, perN=40; let nT=1; if(toc.length>per1) nT=1+Math.ceil((toc.length-per1)/perN);
+  for(let i=0;i<nT;i++){ pdf.insertPage(1+i,[W,H]); meta.splice(1+i,0,{kind:"gen"}); }
+  const pno=i=>i===0?1:i+nT+1;
+  if(bord){
+    const cols=[.1,.48,.26,.16].map(w=>w*TW); let si=-1, pg=null, yy=0;
+    const row=(cells,head)=>{ if(head) pg.drawRectangle({x:M,y:yy-bord.RH,width:TW,height:bord.RH,color:C}); let x=M;
+      cells.forEach((c,i)=>{ const f=head||i===0?F.b:F.r; const t=fit(c,f,8.2,cols[i]-8); const xx=i===3?x+cols[i]-4-wid(t,f,8.2):x+4; pg.drawText(t,{x:xx,y:yy-10.5,size:8.2,font:f,color:head?WHITE:i===0?C:INK}); x+=cols[i]; });
+      if(!head) pg.drawLine({start:{x:M,y:yy-bord.RH},end:{x:W-M,y:yy-bord.RH},thickness:.4,color:LINE}); yy-=bord.RH; };
+    const next=()=>{ si++; const sl=bord.slots[si]; pg=pdf.getPage(sl.i+nT); yy=sl.y; row(["Annexe","Document","Type","Page"],true); };
+    next();
+    for(const r of bord.rows){ if(yy-bord.RH<BOT){ if(si+1>=bord.slots.length) break; next(); }
+      row([r.r?r.r.code:"—",`Lot ${r.l.numero} – ${[r.d._mat,r.d.titre].filter(Boolean).join(" – ")}`,r.d.type||"Fiche technique",r.r?(r.dup?"voir p. ":"p. ")+pno(r.r.start):"non intégré"],false); }
+  }
+  let ti=0;
+  for(let i=0;i<nT;i++){
+    const pg=pdf.getPage(1+i); header(pg); let yy=TOP;
+    if(i===0){ pg.drawText("SOMMAIRE",{x:M,y:yy-22,size:22,font:F.b,color:INK}); pg.drawRectangle({x:M,y:yy-34,width:42,height:2.5,color:C}); yy-=60; }
+    const cap=i===0?per1:perN;
+    for(let k=0;k<cap&&ti<toc.length;k++,ti++){
+      const e=toc[ti], pn=String(pno(e.idx)), lvl0=e.lvl===0;
+      const sz=lvl0?11:9.2, f=lvl0?F.b:F.r, x0=lvl0?M:M+40;
+      if(lvl0&&k>0) yy-=6;
+      if(lvl0){ pg.drawText(e.num,{x:M,y:yy,size:sz,font:F.b,color:C}); }
+      const numPrefix=!lvl0&&e.num?e.num+"  ":"";
+      const label=fit(numPrefix+e.label,f,sz,TW-(x0-M)-50);
+      const lx=lvl0?M+30:x0;
+      pg.drawText(label,{x:lx,y:yy,size:sz,font:f,color:lvl0?INK:MUT});
+      const lw=wid(label,f,sz), pw=wid(pn,F.b,sz);
+      const dotsStart=lx+lw+6, dotsEnd=W-M-pw-6;
+      if(dotsEnd>dotsStart){ const dw=wid(".",F.r,sz); const nd=Math.floor((dotsEnd-dotsStart)/(dw+1.2)); let dots=""; for(let q=0;q<nd;q++) dots+="."; pg.drawText(dots,{x:dotsStart,y:yy,size:sz,font:F.r,color:LINE,characterSpacing:1.2}); }
+      pg.drawText(pn,{x:W-M-pw,y:yy,size:sz,font:F.b,color:lvl0?C:INK});
+      yy-=lvl0?19:15.5;
+    }
+  }
+
+  /* ---- Pieds de page ---- */
+  const N=pdf.getPageCount();
+  const foot=wrap(legal,F.r,6.6,TW-70).slice(0,2);
+  for(let i=1;i<N;i++){
+    const pg=pdf.getPage(i), m=meta[i]||{kind:"gen"}, pn=`${i+1} / ${N}`;
+    if(m.kind==="annex"){
+      if(opt.tampon===false) continue;
+      const rot=((pg.getRotation().angle%360)+360)%360; if(rot!==0) continue;
+      const {width:pw0}=pg.getSize(); const box=pg.getMediaBox(); const bx0=box.x, by0=box.y;
+      const lab=fit(`${E.nom||"MAGENCIA"} · DOE · ${m.label}`,F.r,6.5,Math.min(320,pw0-150));
+      const tw=wid(lab,F.r,6.5)+wid(pn,F.b,7)+22;
+      pg.drawRectangle({x:bx0+pw0-14-tw,y:by0+8,width:tw,height:14,color:WHITE,opacity:.92,borderColor:C,borderWidth:.5});
+      pg.drawText(lab,{x:bx0+pw0-14-tw+6,y:by0+12.5,size:6.5,font:F.r,color:MUT});
+      pg.drawText(pn,{x:bx0+pw0-20-wid(pn,F.b,7),y:by0+12.5,size:7,font:F.b,color:C});
+      continue;
+    }
+    pg.drawLine({start:{x:M,y:48},end:{x:W-M,y:48},thickness:.5,color:LINE});
+    foot.forEach((l,k)=>pg.drawText(l,{x:M,y:37-k*8.5,size:6.6,font:F.r,color:MUT}));
+    pg.drawText(pn,{x:W-M-wid(pn,F.b,8.5),y:36,size:8.5,font:F.b,color:C});
+  }
+  return await pdf.save({useObjectStreams:true});
+}
+
+/* ---------- Démarrage ---------- */
+(async function boot(){
+  if(!window.PDFLib){ $("#app").innerHTML=`<div class="alert bad">La bibliothèque PDF n'a pas pu être chargée. Vérifiez la connexion internet puis rechargez la page.</div>`; return; }
+  try{ await DB.open(); }catch(e){ $("#app").innerHTML=`<div class="alert bad">Le stockage local du navigateur est indisponible (navigation privée ?). L'application ne peut pas enregistrer les dossiers. ${esc(e.message||"")}</div>`; return; }
+  S.ent={...ENT_DEFAULT,...(await DB.get("kv","ent")||{})};
+  S.lib=await DB.get("kv","lib")||[];
+  window.addEventListener("hashchange",route);
+  await route();
+  gc().catch(()=>{});
+})();
+</script>
+<datalist id="units"><option value="m²"><option value="ml"><option value="u"><option value="ens"><option value="forfait"><option value="m³"><option value="h"><option value="kg"></datalist>
+</body>
+</html>
