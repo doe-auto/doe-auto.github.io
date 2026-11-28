@@ -233,7 +233,7 @@ const LS = {
   get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,fs:30,pt:null,ptMethod:12,ptSchool:0};
+const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,bgAudio:true,fs:30,pt:null,ptMethod:12,ptSchool:0};
 let S = Object.assign({}, DEF_SETTINGS, LS.get("coran.settings",{}));
 let P = Object.assign({mem:{},log:{},last:null,read:null,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
 const saveS=()=>LS.set("coran.settings",S), saveP=()=>LS.set("coran.progress",P);
@@ -282,14 +282,41 @@ let queue=[],qi=0,rep=0,onTrack=null;
 const $=s=>document.querySelector(s);
 const ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const ICON_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const SURAH_AUDIO=(reciter,n)=>`https://cdn.islamic.network/quran/audio-surah/128/${reciter}/${n}.mp3`;
 function playQueue(items,repeat,cb){queue=items;qi=0;rep=0;onTrack=cb||null;audio._repeat=repeat||1;playCur()}
-function playCur(){const it=queue[qi];if(!it){stopAudio();return}audio.src=AUDIO(S.reciter,it.g);audio.playbackRate=S.speed;audio.play().catch(()=>toast("Lecture audio impossible"));$("#player").classList.add("on");$("#pLbl").textContent=it.label+(audio._repeat>1?` · ${rep+1}/${audio._repeat}`:"");$("#pPlay").innerHTML=ICON_PAUSE;document.querySelectorAll(".ayah.playing").forEach(e=>e.classList.remove("playing"));if(it.a){const el=document.getElementById("a"+it.a);if(el){el.classList.add("playing");if(queue.length>1)el.scrollIntoView({behavior:"smooth",block:"center"})}}if(onTrack)onTrack(it)}
+function playCur(){const it=queue[qi];if(!it){stopAudio();return}
+  audio.src=it.src||AUDIO(S.reciter,it.g);audio.playbackRate=S.speed;
+  audio.play().catch(e=>{if(e&&e.name==="AbortError")return;if(it.fallback)return it.fallback();toast("Lecture audio impossible")});
+  $("#player").classList.add("on");$("#pLbl").textContent=it.label+(audio._repeat>1?` · ${rep+1}/${audio._repeat}`:"");$("#pPlay").innerHTML=ICON_PAUSE;
+  document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));
+  if(it.a&&!document.hidden){const el=document.getElementById("a"+it.a);if(el){el.classList.add("playing");if(queue.length>1)el.scrollIntoView({behavior:"smooth",block:"center"})}}
+  setSession(it);if(onTrack)onTrack(it)}
 audio.addEventListener("ended",()=>{rep++;if(rep<audio._repeat&&!queue[qi].once){playCur();return}rep=0;qi++;playCur()});
-audio.addEventListener("error",()=>{if(audio.src){toast("Audio indisponible");stopAudio()}});
-function stopAudio(){audio.pause();audio.removeAttribute("src");queue=[];$("#player").classList.remove("on");document.querySelectorAll(".ayah.playing").forEach(e=>e.classList.remove("playing"))}
-$("#pPlay").onclick=()=>{if(audio.paused){audio.play();$("#pPlay").innerHTML=ICON_PAUSE}else{audio.pause();$("#pPlay").innerHTML=ICON_PLAY}};
+audio.addEventListener("error",()=>{if(!audio.getAttribute("src"))return;const it=queue[qi];if(it&&it.fallback)return it.fallback();toast("Audio indisponible");stopAudio()});
+audio.addEventListener("play",()=>{$("#pPlay").innerHTML=ICON_PAUSE;if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing"});
+audio.addEventListener("pause",()=>{$("#pPlay").innerHTML=ICON_PLAY;if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused"});
+function stopAudio(){audio.pause();audio.removeAttribute("src");audio.load();queue=[];$("#player").classList.remove("on");document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));if("mediaSession" in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}}
+$("#pPlay").onclick=()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause()};
 $("#pStop").onclick=stopAudio;
-function playAyahs(n,list,repeat){const items=[];if(S.bismAudio&&n!==1&&n!==9&&list.length>1&&list[0].a===1)items.push({g:1,label:"Bismillah",once:true});list.forEach(x=>items.push({g:x.g,a:x.a,label:`${SURAHS[n-1].name} · verset ${x.a}`}));playQueue(items,repeat)}
+// Écran de verrouillage / centre de contrôle (iPhone, Android)
+function setSession(it){if(!("mediaSession" in navigator)||typeof MediaMetadata==="undefined")return;
+  const rec=(RECITERS.find(r=>r[0]===S.reciter)||[,""])[1];
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:rec,album:"Coran",artwork:[{src:new URL("icon.svg",location.href).href,sizes:"512x512",type:"image/svg+xml"}]})}catch(e){}}
+if("mediaSession" in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+  h("play",()=>audio.play().catch(()=>{}));h("pause",()=>audio.pause());h("stop",stopAudio);
+  h("nexttrack",()=>{if(qi<queue.length-1){qi++;rep=0;playCur()}});
+  h("previoustrack",()=>{if(audio.currentTime>3||qi===0){audio.currentTime=0}else{qi--;rep=0;playCur()}});
+  h("seekbackward",d=>{audio.currentTime=Math.max(0,audio.currentTime-((d&&d.seekOffset)||10))});
+  h("seekforward",d=>{audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+((d&&d.seekOffset)||10))});}
+function playVerses(n,list,repeat){const items=[];if(S.bismAudio&&n!==1&&n!==9&&list.length>1&&list[0].a===1)items.push({g:1,label:"Bismillah",once:true});list.forEach(x=>items.push({g:x.g,a:x.a,label:`${SURAHS[n-1].name} · verset ${x.a}`}));playQueue(items,repeat)}
+// Sourate entière : un seul fichier audio, qui continue écran verrouillé ou app en arrière-plan.
+// Si ce fichier n'existe pas pour ce récitateur, on repasse en lecture verset par verset.
+function playAyahs(n,list,repeat){
+  const whole=S.bgAudio&&(repeat||1)===1&&list.length===SURAHS[n-1].count&&list[0].a===1;
+  if(!whole)return playVerses(n,list,repeat);
+  let fell=false;
+  playQueue([{src:SURAH_AUDIO(S.reciter,n),label:`${SURAHS[n-1].name} · sourate complète`,once:true,fallback:()=>{if(fell)return;fell=true;playVerses(n,list,1)}}],1);
+}
 
 /* ---------- UI utilitaires ---------- */
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2000)}
@@ -482,7 +509,7 @@ function viewMushaf(app,n,d,at){
   const s=SURAHS[n-1];
   const nav=`<div class="pager">${n>1?`<a class="btn" href="#/coran/${n-1}">← ${esc(SURAHS[n-2].name)}</a>`:"<span></span>"}${n<114?`<a class="btn" href="#/coran/${n+1}">${esc(SURAHS[n].name)} →</a>`:"<span></span>"}</div>`;
   app.innerHTML=`
-  <div class="toolbar"><button class="btn primary" id="mpAll">${ICON_PLAY} Écouter</button><a class="btn sm" href="#/s/${n}">Traduction</a>
+  <div class="toolbar"><button class="btn primary" id="mpAll">${ICON_PLAY} Écouter</button>${at>1?`<button class="btn sm" id="mpFrom">Depuis v. ${at}</button>`:""}<a class="btn sm" href="#/s/${n}">Traduction</a>
     <span class="fs"><button class="btn sm" id="fsM" aria-label="Réduire le texte">A−</button><button class="btn sm" id="fsP" aria-label="Agrandir le texte">A+</button></span></div>
   <div class="card mushaf" id="mText" style="font-size:${S.fs}px">
     <div class="mhead"><span class="mframe"><span class="ar">${esc(s.ar||"سورة")}</span></span><div style="font-family:var(--f-ui);font-size:13px;color:var(--muted);direction:ltr">${esc(s.name)} · ${esc(s.fr)} · ${s.count} versets</div></div>
@@ -492,7 +519,8 @@ function viewMushaf(app,n,d,at){
   <p class="note">Touche un verset pour l'écouter. Ta position de lecture est enregistrée automatiquement.</p>`;
   const setFs=v=>{S.fs=Math.max(20,Math.min(48,v));saveS();$("#mText").style.fontSize=S.fs+"px"};
   $("#fsM").onclick=()=>setFs(S.fs-3);$("#fsP").onclick=()=>setFs(S.fs+3);
-  $("#mpAll").onclick=()=>{const from=at>1?at:1;playAyahs(n,d.slice(from-1),1)};
+  $("#mpAll").onclick=()=>playAyahs(n,d,1);
+  if($("#mpFrom"))$("#mpFrom").onclick=()=>playAyahs(n,d.slice(at-1),1);
   app.querySelectorAll(".mushaf .v").forEach(v=>v.onclick=()=>{const x=d[+v.dataset.a-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],1)});
   if(at>1){const el=document.getElementById("a"+at);if(el){el.classList.add("here");setTimeout(()=>{el.scrollIntoView({block:"start"});setTimeout(()=>el.classList.remove("here"),2500)},50)}}
   P.read={s:n,a:at||1};saveP();
@@ -609,6 +637,7 @@ function viewSettings(app){
     <label>Objectif : nouveaux versets / jour<input id="sGoal" type="number" min="1" max="50" value="${S.goal}" style="width:76px"></label>
     <label>Afficher la phonétique<input class="switch" type="checkbox" id="sTr" ${S.translit?"checked":""}></label>
     <label>Afficher la traduction<input class="switch" type="checkbox" id="sFr" ${S.trans?"checked":""}></label>
+    <label><span>Écoute en arrière-plan<br><small class="muted">Sourate entière en un seul fichier : continue écran verrouillé, mais sans surligner les versets</small></span><input class="switch" type="checkbox" id="sBg" ${S.bgAudio?"checked":""}></label>
     <label>Bismillah audio avant chaque sourate<input class="switch" type="checkbox" id="sBism" ${S.bismAudio?"checked":""}></label>
     <label>Thème<select id="sTheme">${[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(([v,l])=>`<option value="${v}" ${S.theme===v?"selected":""}>${l}</option>`).join("")}</select></label>
   </div>
@@ -621,7 +650,7 @@ function viewSettings(app){
   <p class="note">Ta progression est enregistrée sur cet appareil uniquement. Les sourates déjà ouvertes restent disponibles hors connexion.</p>`;
   const on=(id,fn)=>$(id).onchange=e=>{fn(e.target);saveS()};
   on("#sRec",t=>S.reciter=t.value);on("#sSpd",t=>S.speed=+t.value);on("#sRep",t=>S.repeat=+t.value);
-  on("#sGoal",t=>S.goal=Math.max(1,Math.min(50,+t.value||5)));on("#sTr",t=>S.translit=t.checked);on("#sFr",t=>S.trans=t.checked);on("#sBism",t=>S.bismAudio=t.checked);
+  on("#sGoal",t=>S.goal=Math.max(1,Math.min(50,+t.value||5)));on("#sTr",t=>S.translit=t.checked);on("#sFr",t=>S.trans=t.checked);on("#sBism",t=>S.bismAudio=t.checked);on("#sBg",t=>S.bgAudio=t.checked);
   on("#sTheme",t=>{S.theme=t.value;applyTheme()});
   $("#sExp").onclick=()=>{const b=new Blob([JSON.stringify({settings:S,progress:P},null,1)],{type:"application/json"});const u=URL.createObjectURL(b);const l=document.createElement("a");l.href=u;l.download=`coran-progression-${today()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   $("#sImp").onclick=()=>$("#fileIn").click();
