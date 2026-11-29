@@ -521,6 +521,7 @@ async function homePrayer(){
   if(!days.length||!document.contains(el))return;const nx=nextPrayer(days);if(!nx)return;
   el.innerHTML=`<a class="card cta" href="#/priere" style="margin:14px 0 0"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>${nx.name} à ${nx.at}</strong><small>dans ${fmtCd(nx.mins)} · ${esc(S.pt.label)}</small></div></a>`;
 }
+const QIBLA_CARD=`<a class="card cta" href="#/qibla" style="margin-top:12px"><span class="ic">🕋</span><div><strong>Direction de la Qibla</strong><small>Boussole vers la Kaaba</small></div></a>`;
 let ptTimer=null;
 function locForm(){return `<div class="loc"><button class="btn primary" id="ptGeo">📍 Utiliser ma position</button></div>
   <div class="loc"><input id="ptCity" placeholder="Ville (ex. Paris)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.city:"")}"><input id="ptCountry" placeholder="Pays (ex. France)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.country:"")}"><button class="btn" id="ptCityBtn">Valider</button></div>`}
@@ -531,8 +532,8 @@ function bindLoc(app){
 }
 async function viewPrayer(app,id){
   clearInterval(ptTimer);
-  if(!S.pt){app.innerHTML=`<h1>Horaires de prière</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 0">Les horaires dépendent de ta ville. Ta position reste sur cet appareil.</p>${locForm()}</div>`;bindLoc(app);return}
-  let days;try{days=await ptDays(7)}catch(e){if(id!==renderId)return;app.innerHTML=`<h1>Horaires de prière</h1><div class="err" style="margin-top:14px"><b>Impossible de charger les horaires.</b><br>Vérifie ta connexion, ou le nom de la ville et du pays.<br><small>${esc(e.message||e)}</small><br><br><button class="btn sm" onclick="render()">Réessayer</button></div><div class="card pad" style="margin-top:12px"><h2>Changer de lieu</h2>${locForm()}</div>`;bindLoc(app);return}
+  if(!S.pt){app.innerHTML=`<h1>Horaires de prière</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 0">Les horaires dépendent de ta ville. Ta position reste sur cet appareil.</p>${locForm()}</div>${QIBLA_CARD}`;bindLoc(app);return}
+  let days;try{days=await ptDays(7)}catch(e){if(id!==renderId)return;app.innerHTML=`<h1>Horaires de prière</h1><div class="err" style="margin-top:14px"><b>Impossible de charger les horaires.</b><br>Vérifie ta connexion, ou le nom de la ville et du pays.<br><small>${esc(e.message||e)}</small><br><br><button class="btn sm" onclick="render()">Réessayer</button></div><div class="card pad" style="margin-top:12px"><h2>Changer de lieu</h2>${locForm()}</div>${QIBLA_CARD}`;bindLoc(app);return}
   if(id!==renderId)return;
   if(!days.length){app.innerHTML='<div class="err">Aucun horaire trouvé pour aujourd\'hui.</div>';return}
   const d0=days[0],hj=d0.hj;
@@ -547,7 +548,7 @@ async function viewPrayer(app,id){
     ${nx?`<div class="card ptnext" style="margin-top:14px"><small>Prochaine prière</small><div class="big">${nx.name} · ${nx.at}</div><div class="cd">dans ${fmtCd(nx.mins)}${nx.today?"":" (demain)"}</div></div>`:'<div style="height:14px"></div>'}
     <div class="card" style="overflow:hidden;margin-bottom:12px">${PRAYERS.map(([k,f,sub,ar])=>{const m=toMin(d0.t[k]);const cls=nx&&nx.today&&nx.k===k?"next":(m<=cur?"past":"");return `<div class="ptrow ${cls}"><span class="nm">${f}${sub?`<small>${sub}</small>`:""}</span><span class="ar2">${ar}</span><span class="tm">${d0.t[k]}</span></div>`}).join("")}</div>
     ${days.length>1?`<div class="card" style="overflow-x:auto;margin-bottom:12px"><table class="ptweek"><tr><th>Jour</th>${PRAYERS.map(p=>`<th>${p[0]==="Sunrise"?"Chour.":p[1]}</th>`).join("")}</tr>${days.map((x,i)=>`<tr class="${i===0?"today":""}"><td>${new Date(x.iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</td>${PRAYERS.map(([k])=>`<td>${x.t[k]}</td>`).join("")}</tr>`).join("")}</table></div>`:""}
-    <a class="card cta" href="#/qibla"><span class="ic">🕋</span><div><strong>Direction de la Qibla</strong><small>Boussole vers la Kaaba</small></div></a>
+    ${QIBLA_CARD}
     <div class="card pad settings">
       <label>Méthode de calcul<select id="ptM">${PT_METHODS.map(([v,l])=>`<option value="${v}" ${S.ptMethod===v?"selected":""}>${l}</option>`).join("")}</select></label>
       <label>Asr<select id="ptS"><option value="0" ${S.ptSchool===0?"selected":""}>Standard (Chafi'i, Maliki, Hanbali)</option><option value="1" ${S.ptSchool===1?"selected":""}>Hanafi</option></select></label>
