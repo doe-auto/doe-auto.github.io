@@ -1,5 +1,5 @@
 // Cache hors-ligne : coquille de l'app + textes des sourates + audio déjà écouté
-const SHELL = "coran-shell-v7", DATA = "coran-data-v1";
+const SHELL = "coran-shell-v8", DATA = "coran-data-v1";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])));
   self.skipWaiting();
@@ -24,7 +24,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin === location.origin) {
-    e.respondWith(fetch(req).then(res => {
+    // "no-cache" : toujours vérifier auprès du serveur, pour avoir la dernière version de l'app
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(res => {
       if (res.ok) caches.open(SHELL).then(c => c.put(req, res.clone()));
       return res;
     }).catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
