@@ -565,10 +565,45 @@ function adhanCard(){const A=S.adhan;return `<div class="card pad settings" styl
   <label><span>Jouer l'adhan à l'heure de chaque prière</span><input class="switch" type="checkbox" id="adOn" ${A.on?"checked":""}></label>
   <label><span>Voix</span><span style="display:flex;gap:6px"><select id="adV">${ADHAN_URLS.map((_,i)=>`<option value="${i+1}" ${A.voice===i+1?"selected":""}>Adhan ${i+1}</option>`).join("")}</select><button class="btn sm" id="adTest">▶ Écouter</button></span></label>
   <div class="adp">${ADHAN_PRAYERS.map(([k,f])=>`<button class="chip ${A.p[k]?"on":""}" data-adp="${k}">${f}</button>`).join("")}</div>
-  <p class="muted" style="font-size:12.5px;margin:8px 0 0">L'adhan se joue quand l'app est ouverte. Si elle est fermée, ou si le téléphone est en veille, il ne peut pas sonner : c'est une limite des applications web.</p></div>`}
+  <p class="muted" style="font-size:12.5px;margin:8px 0 0">L'adhan se joue quand l'app est ouverte. Si elle est fermée, ou si le téléphone est en veille, il ne peut pas sonner : c'est une limite des applications web.</p>
+  <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+    <strong>Rappels même app fermée</strong>
+    <p class="muted" style="font-size:12.5px;margin:4px 0 10px">Ajoute les horaires des 30 prochains jours à l'agenda de ton téléphone : il t'alertera à chaque prière choisie ci-dessus (sonnerie de rappel, pas l'adhan). Pense à le refaire chaque mois.</p>
+    <button class="btn primary" id="adIcs">📅 Ajouter à mon calendrier</button>
+  </div></div>`}
+// Fichier calendrier (.ics) avec une alerte à l'heure de chaque prière
+async function exportIcs(){
+  const btn=$("#adIcs");if(btn){btn.disabled=true;btn.textContent="Préparation…"}
+  try{
+    const days=await ptDays(30);if(!days.length)throw new Error("aucun horaire");
+    const sel=ADHAN_PRAYERS.filter(([k])=>S.adhan.p[k]);if(!sel.length){toast("Choisis au moins une prière");return}
+    const z=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+    const place=(S.pt.label||"").replace(/[\\;,]/g," ");
+    const loc=S.pt.mode==="geo"?`${S.pt.lat.toFixed(3)},${S.pt.lng.toFixed(3)}`:`${S.pt.city}-${S.pt.country}`;
+    const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Apprendre le Coran//Horaires de priere//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Horaires de prière"];
+    const stamp=z(new Date());
+    for(const d of days)for(const [k,f,,ar] of sel){
+      const [h,m]=d.t[k].split(":").map(Number);const st=new Date(d.iso+"T00:00:00");st.setHours(h,m,0,0);const en=new Date(st.getTime()+15*60000);
+      L.push("BEGIN:VEVENT",`UID:${d.iso}-${k}-${loc.replace(/[^A-Za-z0-9.,-]/g,"")}@coran-app`,`DTSTAMP:${stamp}`,`DTSTART:${z(st)}`,`DTEND:${z(en)}`,
+        `SUMMARY:🕌 ${f} ${ar}`,`DESCRIPTION:Heure de la prière ${f} · ${place}`,"TRANSP:TRANSPARENT",
+        "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:C'est l'heure de ${f}`,"TRIGGER:PT0M","END:VALARM","END:VEVENT");
+    }
+    L.push("END:VCALENDAR");
+    const blob=new Blob([L.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"});
+    const name=`horaires-priere-${days[0].iso}.ics`;
+    const file=typeof File!=="undefined"?new File([blob],name,{type:"text/calendar"}):null;
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){
+      try{await navigator.share({files:[file],title:"Horaires de prière"});return}catch(e){if(e&&e.name==="AbortError")return}
+    }
+    const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+    toast(`${days.length*sel.length} rappels prêts : ouvre le fichier pour les ajouter`);
+  }catch(e){toast("Impossible de préparer le calendrier : "+(e.message||e))}
+  finally{if(btn){btn.disabled=false;btn.textContent="📅 Ajouter à mon calendrier"}}
+}
 function bindAdhan(){
   $("#adOn").onchange=e=>{S.adhan.on=e.target.checked;saveS();if(S.adhan.on){unlockAdhan();toast("Adhan activé");if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{})}};
   $("#adV").onchange=e=>{S.adhan.voice=+e.target.value;saveS()};
+  $("#adIcs").onclick=exportIcs;
   $("#adTest").onclick=()=>{if($("#adBar").classList.contains("on"))return adhanStop();adhanPlay("",true)};
   document.querySelectorAll("[data-adp]").forEach(b=>b.onclick=()=>{const k=b.dataset.adp;S.adhan.p[k]=S.adhan.p[k]?0:1;saveS();b.classList.toggle("on",!!S.adhan.p[k])});
 }
