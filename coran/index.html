@@ -194,6 +194,15 @@ select.btn{appearance:none;padding-right:14px}
 .adbar .adic{font-size:22px}
 .adbar .lbl{flex:1;font-weight:700;color:var(--gold)}
 .adp{display:flex;gap:6px;flex-wrap:wrap;padding:12px 0 4px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 0}
+.tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;text-decoration:none;color:var(--ink);font-size:12.5px;font-weight:600}
+.tool span{font-size:22px}
+.fav.on{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 2px}
+.tbbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(220px,62vw);aspect-ratio:1;border-radius:50%;margin:20px auto 8px;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 24px rgba(15,92,77,.3);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tbbtn:active{transform:scale(.97)}
+.tbbtn b{font-family:var(--f-title);font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.tbbtn small{opacity:.85;font-size:15px;margin-top:4px}
 .note{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
 @media (max-width:420px){.ayah .ar{font-size:25px}.memo .ar{font-size:28px}.stat b{font-size:19px}}
 </style>
@@ -257,6 +266,11 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const NAMES="Al-Fatiha|Al-Baqara|Al-Imran|An-Nisa|Al-Ma'ida|Al-An'am|Al-A'raf|Al-Anfal|At-Tawba|Yunus|Hud|Yusuf|Ar-Ra'd|Ibrahim|Al-Hijr|An-Nahl|Al-Isra|Al-Kahf|Maryam|Ta-Ha|Al-Anbiya|Al-Hajj|Al-Mu'minun|An-Nur|Al-Furqan|Ash-Shu'ara|An-Naml|Al-Qasas|Al-Ankabut|Ar-Rum|Luqman|As-Sajda|Al-Ahzab|Saba|Fatir|Ya-Sin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Ash-Shura|Az-Zukhruf|Ad-Dukhan|Al-Jathiya|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Adh-Dhariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqi'a|Al-Hadid|Al-Mujadila|Al-Hashr|Al-Mumtahana|As-Saff|Al-Jumu'a|Al-Munafiqun|At-Taghabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqa|Al-Ma'arij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddaththir|Al-Qiyama|Al-Insan|Al-Mursalat|An-Naba|An-Nazi'at|Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Inshiqaq|Al-Buruj|At-Tariq|Al-A'la|Al-Ghashiya|Al-Fajr|Al-Balad|Ash-Shams|Al-Layl|Ad-Duha|Ash-Sharh|At-Tin|Al-Alaq|Al-Qadr|Al-Bayyina|Az-Zalzala|Al-Adiyat|Al-Qari'a|At-Takathur|Al-Asr|Al-Humaza|Al-Fil|Quraysh|Al-Ma'un|Al-Kawthar|Al-Kafirun|An-Nasr|Al-Masad|Al-Ikhlas|Al-Falaq|An-Nas".split("|");
 const FR="L'Ouverture|La Vache|La Famille d'Imran|Les Femmes|La Table servie|Les Bestiaux|Les Murailles|Le Butin|Le Repentir|Jonas|Hud|Joseph|Le Tonnerre|Abraham|Al-Hijr|Les Abeilles|Le Voyage nocturne|La Caverne|Marie|Ta-Ha|Les Prophètes|Le Pèlerinage|Les Croyants|La Lumière|Le Discernement|Les Poètes|Les Fourmis|Le Récit|L'Araignée|Les Romains|Luqman|La Prosternation|Les Coalisés|Saba|Le Créateur|Ya-Sin|Les Rangés|Sad|Les Groupes|Le Pardonneur|Les Versets détaillés|La Consultation|L'Ornement|La Fumée|L'Agenouillée|Al-Ahqaf|Muhammad|La Victoire éclatante|Les Appartements|Qaf|Qui éparpillent|Le Mont|L'Étoile|La Lune|Le Tout Miséricordieux|L'Événement|Le Fer|La Discussion|L'Exode|L'Éprouvée|Le Rang|Le Vendredi|Les Hypocrites|La Grande Perte|Le Divorce|L'Interdiction|La Royauté|La Plume|Celle qui montre la vérité|Les Voies d'ascension|Noé|Les Djinns|L'Enveloppé|Le Revêtu d'un manteau|La Résurrection|L'Homme|Les Envoyés|La Nouvelle|Les Anges qui arrachent|Il s'est renfrogné|L'Obscurcissement|La Rupture|Les Fraudeurs|La Déchirure|Les Constellations|L'Astre nocturne|Le Très-Haut|L'Enveloppante|L'Aube|La Cité|Le Soleil|La Nuit|Le Jour montant|Le Réconfort|Le Figuier|L'Adhérence|La Destinée|La Preuve|La Secousse|Les Coursiers|Le Fracas|La Course aux richesses|Le Temps|Les Calomniateurs|L'Éléphant|Quraysh|L'Ustensile|L'Abondance|Les Infidèles|Les Secours|Les Fibres|Le Monothéisme pur|L'Aube naissante|Les Hommes".split("|");
 const SURAHS = COUNTS.map((c,i)=>({n:i+1,name:NAMES[i],fr:FR[i],count:c,ar:""}));
+// Début de chaque juz (sourate, verset)
+const JUZ=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const CUM=COUNTS.reduce((a,c,i)=>(a.push(a[i]+c),a),[0]); // versets avant chaque sourate
+const gIndex=(s,a)=>CUM[s-1]+a; // 1..6236
+const juzOf=(s,a)=>{const g=gIndex(s,a);let j=1;for(let i=0;i<30;i++)if(gIndex(...JUZ[i])<=g)j=i+1;return j};
 const BOXES=[0,1,3,7,14,30,60,120]; // jours d'intervalle par niveau
 
 /* ---------- Stockage ---------- */
@@ -266,7 +280,7 @@ const LS = {
 };
 const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,bgAudio:true,cont:true,adhan:{on:false,voice:1,p:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}},fs:30,pt:null,ptMethod:12,ptSchool:0};
 let S = Object.assign({}, DEF_SETTINGS, LS.get("coran.settings",{}));
-let P = Object.assign({mem:{},log:{},last:null,read:null,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
+let P = Object.assign({mem:{},log:{},last:null,read:null,fav:{},tasbih:0,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
 const saveS=()=>LS.set("coran.settings",S), saveP=()=>LS.set("coran.progress",P);
 const mem = {}; // cache sourates en mémoire
 
@@ -395,9 +409,9 @@ function route(){const h=location.hash.replace(/^#\/?/,"").split("/");const v=h[
 let renderId=0;
 async function render(){
   const r=route(),id=++renderId,app=$("#app");if(qStop){qStop();qStop=null}
-  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===(r.v==="s"?"sourates":r.v==="qibla"?"priere":r.v)));
-  $("#back").style.display=r.v==="s"||r.v==="qibla"?"grid":"none";
-  $("#back").href=r.v==="qibla"?"#/priere":r.v==="s"&&r.m!=="lire"?`#/s/${r.s}`:"#/sourates";
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===(r.v==="s"?"sourates":r.v==="qibla"?"priere":["favoris","tasbih","recherche"].includes(r.v)?"home":r.v)));
+  const sub=["qibla","favoris","tasbih","recherche"].includes(r.v);$("#back").style.display=r.v==="s"||sub?"grid":"none";
+  $("#back").href=r.v==="qibla"?"#/priere":sub?"#/":r.v==="s"&&r.m!=="lire"?`#/s/${r.s}`:"#/sourates";
   $("#title").innerHTML=r.v==="s"&&SURAHS[r.s-1]?`${esc(SURAHS[r.s-1].name)}<small>${r.s}</small>`:"Apprendre le Coran";
   updDot();
   if(r.v==="home")return viewHome(app);
@@ -405,6 +419,9 @@ async function render(){
   if(r.v==="reglages")return viewSettings(app);
   if(r.v==="priere"){app.innerHTML=loading();return viewPrayer(app,id)}
   if(r.v==="qibla")return viewQibla(app);
+  if(r.v==="favoris")return viewFav(app);
+  if(r.v==="tasbih")return viewTasbih(app);
+  if(r.v==="recherche")return viewSearch(app,id);
   if(r.v==="coran"){
     let n=r.s||(P.read&&P.read.s)||1;if(n<1||n>114)n=1;
     const at=r.s?(r.m!=="lire"?+r.m:0):(P.read&&P.read.a)||0;
@@ -420,7 +437,9 @@ async function render(){
     P.last={s:r.s,a:r.x||1};saveP();
     if(r.m==="memo")return viewMemo(app,r.s,d,r.x||1);
     if(r.m==="quiz")return viewQuiz(app,r.s,d);
-    return viewRead(app,r.s,d);
+    viewRead(app,r.s,d);
+    if(r.x){const el=document.getElementById("a"+r.x);if(el){el.classList.add("playing");setTimeout(()=>el.scrollIntoView({block:"center"}),30);setTimeout(()=>el.classList.remove("playing"),2500)}}
+    return;
   }
   location.hash="#/";
 }
@@ -443,6 +462,12 @@ function viewHome(app){
   app.innerHTML=`
   <h1>Salam 👋</h1><div class="muted">Un peu chaque jour, c'est la clé de la mémorisation.</div>
   <div id="homePt"></div>
+  <div class="tools">
+    <a class="card tool" href="#/recherche"><span>🔎</span>Recherche</a>
+    <a class="card tool" href="#/favoris"><span>⭐</span>Favoris</a>
+    <a class="card tool" href="#/tasbih"><span>📿</span>Tasbih</a>
+    <a class="card tool" href="#/qibla"><span>🕋</span>Qibla</a>
+  </div>
   <div class="stats">
     <div class="card stat"><b>${st}</b><span>jour${st>1?"s":""} de suite</span></div>
     <div class="card stat"><b>${tot}</b><span>versets mémorisés</span></div>
@@ -450,7 +475,7 @@ function viewHome(app){
   </div>
   <a class="card cta gold" href="#/revision"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><strong>Révision du jour</strong><small>${due?`${due} verset${due>1?"s":""} à réviser`:"Rien à réviser pour l'instant"}</small></div></a>
   ${last?`<a class="card cta" href="#/s/${last.n}/memo/${firstUnmem(last.n)}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg></span><div><strong>Continuer : ${esc(last.name)}</strong><small>${memCount(last.n)}/${last.count} versets mémorisés</small><div class="bar" style="margin-top:6px"><i style="width:${memCount(last.n)/last.count*100}%"></i></div></div></a>`:""}
-  <a class="card cta" href="#/coran"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5z"/><path d="M12 7v12"/></svg></span><div><strong>${P.read?"Reprendre la lecture":"Lire le Coran"}</strong><small>${P.read?`${esc(SURAHS[P.read.s-1].name)} · verset ${P.read.a}`:"Lecture simple, du début à la fin"}</small></div></a>
+  <a class="card cta" href="#/coran"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5z"/><path d="M12 7v12"/></svg></span><div><strong>${P.read?"Reprendre la lecture":"Lire le Coran"}</strong><small>${P.read?`${esc(SURAHS[P.read.s-1].name)} · verset ${P.read.a} · juz ${juzOf(P.read.s,P.read.a)} · ${(gIndex(P.read.s,P.read.a)/6236*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} % du Coran`:"Lecture simple, du début à la fin"}</small>${P.read?`<div class="bar" style="margin-top:6px"><i style="width:${gIndex(P.read.s,P.read.a)/6236*100}%"></i></div>`:""}</div></a>
   <div class="card pad" style="margin-bottom:12px"><h2>Ta semaine</h2>
     <div class="week">${days.map(x=>`<div><i><b style="height:${x.v/mx*100}%"></b></i>${jours[new Date(x.d+"T12:00:00").getDay()]}</div>`).join("")}</div></div>
   <h2 style="margin:18px 0 10px">Pour bien commencer</h2>
@@ -463,8 +488,9 @@ let listFilter="all",listQ="";
 function viewList(app){
   app.innerHTML=`<h1>Sourates</h1>
   <div class="search"><input id="q" type="search" placeholder="Rechercher (nom, numéro…)" value="${esc(listQ)}" autocomplete="off"></div>
-  <div class="chips">${[["all","Toutes"],["amma","Juz 'Amma (78–114)"],["started","Commencées"],["short","Courtes (≤ 20 versets)"]].map(([k,l])=>`<button class="chip ${listFilter===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
+  <div class="chips">${[["all","Toutes"],["juz","Par juz"],["amma","Juz 'Amma (78–114)"],["started","Commencées"],["short","Courtes (≤ 20 versets)"]].map(([k,l])=>`<button class="chip ${listFilter===k?"on":""}" data-f="${k}">${l}</button>`).join("")}</div>
   <div class="list" id="rows"></div>`;
+  if(listFilter==="juz"){$(".search").style.display="none";$("#rows").innerHTML=JUZ.map(([js,ja],i)=>`<a class="card srow" href="#/coran/${js}/${ja}"><span class="num">${i+1}</span><span class="meta"><strong>Juz ${i+1}</strong><small>Commence à ${esc(SURAHS[js-1].name)}, verset ${ja}</small></span><span class="ar">${esc(SURAHS[js-1].ar)}</span></a>`).join("");app.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{listFilter=c.dataset.f;viewList(app)});return}
   const draw=()=>{const q=norm(listQ.toLowerCase());const rows=SURAHS.filter(s=>{if(listFilter==="amma"&&s.n<78)return false;if(listFilter==="started"&&!memCount(s.n))return false;if(listFilter==="short"&&s.count>20)return false;if(!q)return true;return String(s.n)===q||s.name.toLowerCase().replace(/['-]/g,"").includes(q.replace(/['-\s]/g,""))||s.fr.toLowerCase().includes(q)||norm(s.ar).includes(q)});
     $("#rows").innerHTML=rows.length?rows.map(rowHTML).join(""):'<div class="empty muted">Aucune sourate trouvée.</div>'};
   $("#q").oninput=e=>{listQ=e.target.value;draw()};
@@ -482,11 +508,69 @@ function viewRead(app,n,d){
   <div id="ayahs">${d.map(x=>{const m=!!P.mem[n+":"+x.a];return `<div class="card ayah" id="a${x.a}">
     <div class="ar">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></div>
     ${S.translit?`<div class="tr">${esc(x.tr)}</div>`:""}${S.trans?`<div class="fr">${esc(x.fr)}</div>`:""}
-    <div class="acts"><button class="btn sm" data-play="${x.a}" aria-label="Écouter le verset ${x.a}">${ICON_PLAY} ${x.a}</button><a class="btn sm" href="#/s/${n}/memo/${x.a}">Mémoriser</a><span class="sp"></span>${m?'<span class="badge">✓ Mémorisé</span>':""}</div></div>`}).join("")}</div>`;
+    <div class="acts"><button class="btn sm" data-play="${x.a}" aria-label="Écouter le verset ${x.a}">${ICON_PLAY} ${x.a}</button><a class="btn sm" href="#/s/${n}/memo/${x.a}">Mémoriser</a><button class="btn sm fav ${P.fav[n+":"+x.a]?"on":""}" data-fav="${x.a}" aria-label="Favori" aria-pressed="${P.fav[n+":"+x.a]?"true":"false"}">${P.fav[n+":"+x.a]?"★":"☆"}</button><span class="sp"></span>${m?'<span class="badge">✓ Mémorisé</span>':""}</div></div>`}).join("")}</div>`;
   bindRec(app);$("#playAll").onclick=()=>playAyahs(n,d,1);
   $("#tgTr").onclick=()=>{S.translit=!S.translit;saveS();viewRead(app,n,d)};
   $("#tgFr").onclick=()=>{S.trans=!S.trans;saveS();viewRead(app,n,d)};
   app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const x=d[+b.dataset.play-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],S.repeat)});
+  app.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const x=d[+b.dataset.fav-1],k=n+":"+x.a;
+    if(P.fav[k]){delete P.fav[k];toast("Retiré des favoris")}else{P.fav[k]={t:Date.now(),ar:words(x.ar).slice(0,10).join(" "),fr:(x.fr||"").slice(0,140)};toast("⭐ Ajouté aux favoris")}
+    saveP();const on=!!P.fav[k];b.classList.toggle("on",on);b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on?"true":"false")});
+}
+
+/* ---------- Favoris ---------- */
+function viewFav(app){
+  const list=Object.entries(P.fav||{}).sort((a,b)=>{const[x1,y1]=a[0].split(":").map(Number),[x2,y2]=b[0].split(":").map(Number);return x1-x2||y1-y2});
+  app.innerHTML=`<h1>Favoris</h1><div class="muted">${list.length} verset${list.length>1?"s":""}</div>
+  <div class="list" style="margin-top:14px">${list.length?list.map(([k,v])=>{const[n,a]=k.split(":").map(Number);return `<div class="card ayah"><a href="#/s/${n}/lire/${a}" style="text-decoration:none;color:inherit;display:block">
+    <div class="ref muted" style="font-size:13px;font-weight:600">${esc(SURAHS[n-1].name)} · verset ${a}</div>
+    <div class="ar" style="font-size:24px">${esc(v.ar)}${words(v.ar).length>=10?" …":""}</div>${v.fr?`<div class="fr" style="font-size:14px">${esc(v.fr)}${v.fr.length>=140?"…":""}</div>`:""}</a>
+    <div class="acts"><a class="btn sm" href="#/s/${n}/memo/${a}">Mémoriser</a><span class="sp"></span><button class="btn sm" data-unfav="${k}">Retirer</button></div></div>`}).join(""):`<div class="card empty"><div style="font-size:40px">⭐</div><h2>Aucun favori</h2><p class="muted">Dans une sourate (vue avec traduction), touche ☆ sous un verset pour le garder ici.</p><a class="btn primary" href="#/sourates">Choisir une sourate</a></div>`}</div>`;
+  app.querySelectorAll("[data-unfav]").forEach(b=>b.onclick=()=>{delete P.fav[b.dataset.unfav];saveP();viewFav(app)});
+}
+
+/* ---------- Tasbih ---------- */
+const DHIKR=[["سبحان الله","Subhân Allah","Gloire à Allah"],["الحمد لله","Al-hamdu lillah","Louange à Allah"],["الله أكبر","Allahu akbar","Allah est le plus grand"],["لا إله إلا الله","Lâ ilâha illa Allah","Il n'y a de dieu qu'Allah"],["أستغفر الله","Astaghfirullah","Je demande pardon à Allah"]];
+let tb={i:0,c:0};
+function viewTasbih(app){
+  if(!S.tbGoal)S.tbGoal=33;
+  const draw=()=>{const d=DHIKR[tb.i],g=S.tbGoal;
+    app.innerHTML=`<h1>Tasbih</h1><div class="muted">Compteur de dhikr · total : ${(P.tasbih||0).toLocaleString("fr-FR")}</div>
+    <div class="chips" style="margin-top:12px">${DHIKR.map((x,i)=>`<button class="chip ${tb.i===i?"on":""}" data-dk="${i}">${x[1]}</button>`).join("")}</div>
+    <div class="card pad" style="text-align:center">
+      <div style="font-family:var(--f-ar);font-size:38px;line-height:1.8">${d[0]}</div><div class="muted">${d[2]}</div>
+      <button class="tbbtn" id="tbTap" aria-label="Compter"><b id="tbC">${tb.c}</b><small>${g?"/ "+g:"∞"}</small></button>
+      <div class="rowbtns"><select class="btn sm" id="tbG" aria-label="Objectif">${[[33,"33"],[99,"99"],[100,"100"],[0,"Sans limite"]].map(([v,l])=>`<option value="${v}" ${g===v?"selected":""}>Objectif : ${l}</option>`).join("")}</select><button class="btn sm" id="tbR">Remettre à zéro</button></div>
+    </div>
+    <p class="note">Après la prière : 33 × Subhân Allah, 33 × Al-hamdu lillah, 33 × Allahu akbar. Avec l'objectif 33, l'app passe toute seule au dhikr suivant.</p>`;
+    $("#tbTap").onclick=()=>{tb.c++;P.tasbih=(P.tasbih||0)+1;saveP();$("#tbC").textContent=tb.c;
+      if(g&&tb.c>=g){if(navigator.vibrate)navigator.vibrate([80,60,80]);if(g===33&&tb.i<2){tb.i++;tb.c=0;toast("✓ Suivant : "+DHIKR[tb.i][1]);draw()}else{toast("✓ Objectif atteint");tb.c=0;setTimeout(draw,600)}}
+      else if(navigator.vibrate)navigator.vibrate(12)};
+    app.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{tb.i=+b.dataset.dk;tb.c=0;draw()});
+    $("#tbG").onchange=e=>{S.tbGoal=+e.target.value;saveS();tb.c=0;draw()};
+    $("#tbR").onclick=()=>{tb.c=0;draw()};
+  };draw();
+}
+
+/* ---------- Recherche ---------- */
+let srQ="";
+async function viewSearch(app,id){
+  app.innerHTML=`<h1>Recherche</h1><div class="muted">Un mot de la traduction française, ou une référence comme 2:255</div>
+  <form class="search" id="srF" style="margin-top:12px"><input id="srI" type="search" placeholder="ex. patience, miséricorde, 2:255" value="${esc(srQ)}" autocomplete="off" enterkeyhint="search"><button class="btn primary">Chercher</button></form>
+  <div id="srR"></div>`;
+  $("#srF").onsubmit=e=>{e.preventDefault();srQ=$("#srI").value.trim();run()};
+  const run=async()=>{const q=srQ,out=$("#srR");if(!q){out.innerHTML="";return}
+    const ref=/^(\d{1,3})\s*[:.,\s]\s*(\d{1,3})$/.exec(q);
+    if(ref){const n=+ref[1],a=+ref[2];if(n>=1&&n<=114&&a>=1&&a<=COUNTS[n-1]){location.hash=`#/s/${n}/lire/${a}`;return}out.innerHTML='<div class="err">Référence inconnue.</div>';return}
+    if(/^\d{1,3}$/.test(q)&&+q>=1&&+q<=114){location.hash=`#/s/${+q}`;return}
+    if(q.length<3){out.innerHTML='<p class="muted">Tape au moins 3 lettres.</p>';return}
+    out.innerHTML=loading();
+    let d;try{d=await getJSON(`${API}/search/${encodeURIComponent(q)}/all/fr.hamidullah`)}catch(e){if(q===srQ)out.innerHTML=/404|Not Found/i.test(e.message)?`<p class="muted" style="margin-top:14px">Aucun verset trouvé pour « ${esc(q)} ».</p>`:`<div class="err" style="margin-top:14px">Recherche impossible (connexion ?).<br><small>${esc(e.message||e)}</small></div>`;return}
+    if(q!==srQ||!$("#srR"))return;
+    const m=(d&&d.matches)||[];const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+    out.innerHTML=`<p class="muted" style="margin:14px 0 8px">${d.count||m.length} verset${(d.count||m.length)>1?"s":""} trouvé${(d.count||m.length)>1?"s":""}${m.length>100?" (100 premiers affichés)":""}</p>
+    <div class="list">${m.slice(0,100).map(x=>`<a class="card pad" style="text-decoration:none;color:inherit;display:block" href="#/s/${x.surah.number}/lire/${x.numberInSurah}"><div class="muted" style="font-size:13px;font-weight:600">${esc(SURAHS[x.surah.number-1].name)} · verset ${x.numberInSurah}</div><div class="fr">${esc(clean(x.text)).replace(re,w=>`<mark>${w}</mark>`)}</div></a>`).join("")}</div>`};
+  if(srQ)run();setTimeout(()=>{const i=$("#srI");if(i&&!srQ)i.focus()},50);
 }
 
 /* ---------- Horaires de prière ---------- */
