@@ -205,11 +205,59 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 2px}
 .tbbtn small{opacity:.85;font-size:15px;margin-top:4px}
 .note{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
 @media (max-width:420px){.ayah .ar{font-size:25px}.memo .ar{font-size:28px}.stat b{font-size:19px}}
+
+/* ---------- Habillage graphique ---------- */
+:root{--hero1:#0f5c4d;--hero2:#083b31;--paper:#fffaf0;--pat-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpolygon points='20,6 24.1,10.1 29.9,10.1 29.9,15.9 34,20 29.9,24.1 29.9,29.9 24.1,29.9 20,34 15.9,29.9 10.1,29.9 10.1,24.1 6,20 10.1,15.9 10.1,10.1 15.9,10.1' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='1'/%3E%3Cpath d='M0 20H6M34 20H40M20 0V6M20 34V40' stroke='%23ffffff' stroke-opacity='.14'/%3E%3C/svg%3E");--pat-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpolygon points='20,6 24.1,10.1 29.9,10.1 29.9,15.9 34,20 29.9,24.1 29.9,29.9 24.1,29.9 20,34 15.9,29.9 10.1,29.9 10.1,24.1 6,20 10.1,15.9 10.1,10.1 15.9,10.1' fill='none' stroke='%23a5741c' stroke-opacity='.10' stroke-width='1'/%3E%3Cpath d='M0 20H6M34 20H40M20 0V6M20 34V40' stroke='%23a5741c' stroke-opacity='.10'/%3E%3C/svg%3E");--star:polygon(50% 0%, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0% 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hero1:#17594a;--hero2:#0b2a23;--paper:#1a211e;--pat-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpolygon points='20,6 24.1,10.1 29.9,10.1 29.9,15.9 34,20 29.9,24.1 29.9,29.9 24.1,29.9 20,34 15.9,29.9 10.1,29.9 10.1,24.1 6,20 10.1,15.9 10.1,10.1 15.9,10.1' fill='none' stroke='%23e0b45c' stroke-opacity='.08' stroke-width='1'/%3E%3Cpath d='M0 20H6M34 20H40M20 0V6M20 34V40' stroke='%23e0b45c' stroke-opacity='.08'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"]{--hero1:#17594a;--hero2:#0b2a23;--paper:#1a211e;--pat-g:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpolygon points='20,6 24.1,10.1 29.9,10.1 29.9,15.9 34,20 29.9,24.1 29.9,29.9 24.1,29.9 20,34 15.9,29.9 10.1,29.9 10.1,24.1 6,20 10.1,15.9 10.1,10.1 15.9,10.1' fill='none' stroke='%23e0b45c' stroke-opacity='.08' stroke-width='1'/%3E%3Cpath d='M0 20H6M34 20H40M20 0V6M20 34V40' stroke='%23e0b45c' stroke-opacity='.08'/%3E%3C/svg%3E")}
+.logo{width:28px;height:28px;border-radius:8px;flex:none}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px 18px;color:#fff;background:var(--pat-w),linear-gradient(140deg,var(--hero1),var(--hero2));box-shadow:0 10px 30px rgba(8,59,49,.25)}
+.hero h1{font-size:26px;color:#fff;margin:2px 0}
+.hero .hsm{font-size:13px;opacity:.85}
+.hero .hsm.ar{font-family:var(--f-ar);font-size:17px;opacity:.9}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:210px;height:210px;background:rgba(255,255,255,.06);clip-path:var(--star);pointer-events:none}
+.tbbtn{background:var(--pat-w),linear-gradient(140deg,var(--hero1),var(--hero2))!important;color:#fff!important}
+.hero .cta{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none;margin:14px 0 0!important;backdrop-filter:blur(4px)}
+.hero .cta small{color:rgba(255,255,255,.82)}
+.hero .cta .ic{background:rgba(255,255,255,.16);color:#fff}
+.num{background:none!important;border-radius:0!important;position:relative;z-index:0;color:var(--accent)}
+.num::before,.num::after{content:"";position:absolute;clip-path:var(--star);z-index:-1}
+.num::before{inset:0;background:var(--gold)}
+.num::after{inset:2px;background:var(--accent-soft)}
+.end{border:0!important;border-radius:0!important;position:relative;z-index:0;width:32px!important;height:32px!important;color:var(--gold)}
+.end::before,.end::after{content:"";position:absolute;clip-path:var(--star);z-index:-1}
+.end::before{inset:0;background:var(--gold)}
+.end::after{inset:1.6px;background:var(--surface)}
+.mushaf .end::after{background:var(--paper)}
+.ayah.playing .end::after{background:var(--surface)}
+.shead{background:var(--pat-g),var(--surface)}
+.shead .ar{color:var(--accent)}
+.mushaf{background:var(--paper);border:1.5px solid var(--gold);box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6.5px color-mix(in srgb,var(--gold) 45%,transparent),var(--shadow);border-radius:14px}
+.mframe{display:inline-flex!important;align-items:center;gap:10px;border:1.5px solid var(--gold)!important;border-radius:999px!important;padding:2px 18px!important;background:var(--pat-g),var(--gold-soft);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px color-mix(in srgb,var(--gold) 50%,transparent)}
+.mframe .orn{color:var(--gold);font-size:18px;font-family:var(--f-ar)}
+.bism{color:var(--accent)}
+.ptnext{background:var(--pat-w),linear-gradient(140deg,var(--hero1),var(--hero2))!important;color:#fff!important;border-radius:20px;box-shadow:0 10px 30px rgba(8,59,49,.25)}
+nav.tabs{box-shadow:0 -4px 20px rgba(0,0,0,.05)}
+nav.tabs a svg{box-sizing:content-box;padding:3px 16px;border-radius:999px;transition:background .2s}
+nav.tabs a.on svg{background:var(--accent-soft)}
+.tool span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--tint,var(--accent)) 15%,transparent)}
+.tool:nth-child(1){--tint:#2f6fb0}.tool:nth-child(2){--tint:#c9961f}.tool:nth-child(3){--tint:#1f7a45}.tool:nth-child(4){--tint:#7a5a9e}
+.stat b{color:var(--accent)}
+a.card,button.card{transition:transform .12s ease,box-shadow .2s}
+a.card:active{transform:scale(.985)}
+.cta.gold{background:linear-gradient(90deg,var(--gold-soft),var(--surface) 70%)}
+h2{display:flex;align-items:center;gap:8px}
+main h2.sec::before{content:"";width:10px;height:10px;background:var(--gold);clip-path:var(--star);flex:none}
+.fade>*{animation:fadeUp .28s ease both}
+.fade>*:nth-child(2){animation-delay:.03s}.fade>*:nth-child(3){animation-delay:.06s}.fade>*:nth-child(4){animation-delay:.09s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade>*{animation:none}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="iconbtn" id="back" href="#/" aria-label="Retour" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <img class="logo" id="logo" src="icon.svg" alt="">
   <div class="brand" id="title">Apprendre le Coran</div>
   <a class="iconbtn" href="#/reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>
   <button class="iconbtn" id="themeBtn" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
@@ -410,7 +458,7 @@ let renderId=0;
 async function render(){
   const r=route(),id=++renderId,app=$("#app");if(qStop){qStop();qStop=null}
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===(r.v==="s"?"sourates":r.v==="qibla"?"priere":["favoris","tasbih","recherche"].includes(r.v)?"home":r.v)));
-  const sub=["qibla","favoris","tasbih","recherche"].includes(r.v);$("#back").style.display=r.v==="s"||sub?"grid":"none";
+  const sub=["qibla","favoris","tasbih","recherche"].includes(r.v);$("#logo").style.display=r.v==="s"||sub?"none":"";app.classList.remove("fade");void app.offsetWidth;app.classList.add("fade");clearTimeout(window._fd);window._fd=setTimeout(()=>app.classList.remove("fade"),600);$("#back").style.display=r.v==="s"||sub?"grid":"none";
   $("#back").href=r.v==="qibla"?"#/priere":sub?"#/":r.v==="s"&&r.m!=="lire"?`#/s/${r.s}`:"#/sourates";
   $("#title").innerHTML=r.v==="s"&&SURAHS[r.s-1]?`${esc(SURAHS[r.s-1].name)}<small>${r.s}</small>`:"Apprendre le Coran";
   updDot();
@@ -452,6 +500,8 @@ function surahHead(n,mode){const s=SURAHS[n-1],m=memCount(n);return `<div class=
   <div class="seg"><a href="#/s/${n}" class="${mode==="lire"?"on":""}">Lire</a><a href="#/s/${n}/memo/${P.last&&P.last.s===n&&mode!=="memo"?firstUnmem(n):""}" class="${mode==="memo"?"on":""}">Mémoriser</a><a href="#/s/${n}/quiz" class="${mode==="quiz"?"on":""}">Tester</a></div></div>`}
 function firstUnmem(n){for(let a=1;a<=SURAHS[n-1].count;a++)if(!P.mem[n+":"+a])return a;return 1}
 
+function dateLong(){const d=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});return d.charAt(0).toUpperCase()+d.slice(1)}
+function hijriToday(){try{return new Intl.DateTimeFormat("fr-FR-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(new Date())}catch(e){return ""}}
 function viewHome(app){
   setTimeout(()=>homePrayer(),0);
   const st=streak(),tot=memCount(),due=dueList().length,t=P.log[today()]||{},nw=t.new||0;
@@ -460,8 +510,12 @@ function viewHome(app){
   const mx=Math.max(1,...days.map(x=>x.v));const jours=["D","L","M","M","J","V","S"];
   const starts=[1,112,113,114,108,103,97];
   app.innerHTML=`
-  <h1>Salam 👋</h1><div class="muted">Un peu chaque jour, c'est la clé de la mémorisation.</div>
-  <div id="homePt"></div>
+  <div class="hero">
+    <div class="hsm">${esc(dateLong())}</div>
+    <h1>As-salâmu ʿalaykum</h1>
+    <div class="hsm ar">السَّلَامُ عَلَيْكُمْ</div>${hijriToday()?`<div class="hsm">${esc(hijriToday())}</div>`:""}
+    <div id="homePt">${S.pt?"":`<a class="card cta" href="#/priere"><span class="ic">🕌</span><div><strong>Horaires de prière</strong><small>Choisis ta ville pour voir la prochaine prière</small></div></a>`}</div>
+  </div>
   <div class="tools">
     <a class="card tool" href="#/recherche"><span>🔎</span>Recherche</a>
     <a class="card tool" href="#/favoris"><span>⭐</span>Favoris</a>
@@ -476,9 +530,9 @@ function viewHome(app){
   <a class="card cta gold" href="#/revision"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><div><strong>Révision du jour</strong><small>${due?`${due} verset${due>1?"s":""} à réviser`:"Rien à réviser pour l'instant"}</small></div></a>
   ${last?`<a class="card cta" href="#/s/${last.n}/memo/${firstUnmem(last.n)}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg></span><div><strong>Continuer : ${esc(last.name)}</strong><small>${memCount(last.n)}/${last.count} versets mémorisés</small><div class="bar" style="margin-top:6px"><i style="width:${memCount(last.n)/last.count*100}%"></i></div></div></a>`:""}
   <a class="card cta" href="#/coran"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.5-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6 0-8 1.5z"/><path d="M12 7v12"/></svg></span><div><strong>${P.read?"Reprendre la lecture":"Lire le Coran"}</strong><small>${P.read?`${esc(SURAHS[P.read.s-1].name)} · verset ${P.read.a} · juz ${juzOf(P.read.s,P.read.a)} · ${(gIndex(P.read.s,P.read.a)/6236*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} % du Coran`:"Lecture simple, du début à la fin"}</small>${P.read?`<div class="bar" style="margin-top:6px"><i style="width:${gIndex(P.read.s,P.read.a)/6236*100}%"></i></div>`:""}</div></a>
-  <div class="card pad" style="margin-bottom:12px"><h2>Ta semaine</h2>
+  <div class="card pad" style="margin-bottom:12px"><h2 class="sec">Ta semaine</h2>
     <div class="week">${days.map(x=>`<div><i><b style="height:${x.v/mx*100}%"></b></i>${jours[new Date(x.d+"T12:00:00").getDay()]}</div>`).join("")}</div></div>
-  <h2 style="margin:18px 0 10px">Pour bien commencer</h2>
+  <h2 class="sec" style="margin:18px 0 10px">Pour bien commencer</h2>
   <div class="list">${starts.map(n=>rowHTML(SURAHS[n-1])).join("")}</div>
   <p class="note">Texte : Coran (écriture uthmani) · Traduction : Muhammad Hamidullah · Audio : islamic.network</p>`;
 }
@@ -610,7 +664,7 @@ async function homePrayer(){
   const el=$("#homePt");if(!el||!S.pt)return;
   let days;try{days=await ptDays(2)}catch(e){return}
   if(!days.length||!document.contains(el))return;const nx=nextPrayer(days);if(!nx)return;
-  el.innerHTML=`<a class="card cta" href="#/priere" style="margin:14px 0 0"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>${nx.name} à ${nx.at}</strong><small>dans ${fmtCd(nx.mins)} · ${esc(S.pt.label)}</small></div></a>`;
+  el.innerHTML=`<a class="card cta" href="#/priere"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>${nx.name} à ${nx.at}</strong><small>dans ${fmtCd(nx.mins)} · ${esc(S.pt.label)}</small></div></a>`;
 }
 /* ---------- Appel à la prière (adhan) ---------- */
 // Plusieurs enregistrements d'adhan ; si l'un ne se charge pas, l'app essaie le suivant.
@@ -799,7 +853,7 @@ function viewMushaf(app,n,d,at){
     <span class="fs"><button class="btn sm" id="fsM" aria-label="Réduire le texte">A−</button><button class="btn sm" id="fsP" aria-label="Agrandir le texte">A+</button></span></div>
   <div class="toolbar">${recSelect()}</div>
   <div class="card mushaf" id="mText" style="font-size:${S.fs}px">
-    <div class="mhead"><span class="mframe"><span class="ar">${esc(s.ar||"سورة")}</span></span><div style="font-family:var(--f-ui);font-size:13px;color:var(--muted);direction:ltr">${esc(s.name)} · ${esc(s.fr)} · ${s.count} versets</div></div>
+    <div class="mhead"><span class="mframe"><span class="orn">۞</span><span class="ar">${esc(s.ar||"سورة")}</span><span class="orn">۞</span></span><div style="font-family:var(--f-ui);font-size:13px;color:var(--muted);direction:ltr">${esc(s.name)} · ${esc(s.fr)} · ${s.count} versets</div></div>
     ${n!==1&&n!==9?'<div class="bism" style="font-size:1em">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>':""}
     ${d.map(x=>`<span class="v" id="a${x.a}" data-a="${x.a}">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></span>`).join(" ")}
   </div>${nav}
