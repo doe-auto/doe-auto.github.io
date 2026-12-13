@@ -150,7 +150,7 @@ select.btn{appearance:none;padding-right:14px}
 .week div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
 .week i{display:block;height:54px;border-radius:8px;background:var(--surface-2);position:relative;overflow:hidden;margin-bottom:4px}
 .week i b{position:absolute;bottom:0;left:0;right:0;background:var(--accent);border-radius:8px}
-.mushaf{padding:22px 18px;direction:rtl;text-align:justify;text-align-last:center;font-family:var(--f-ar);line-height:2.3;margin-bottom:14px}
+.mushaf{font-size:var(--mfs,30px);padding:22px 18px;direction:rtl;text-align:justify;text-align-last:center;font-family:var(--f-ar);line-height:2.3;margin-bottom:14px}
 .mushaf .v{border-radius:8px;cursor:pointer;transition:background .2s;scroll-margin-top:90px}
 .mushaf .v.playing{background:var(--accent-soft)}
 .mushaf .v.here{background:var(--gold-soft)}
@@ -203,6 +203,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 2px}
 .tbbtn:active{transform:scale(.97)}
 .tbbtn b{font-family:var(--f-title);font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
 .tbbtn small{opacity:.85;font-size:15px;margin-top:4px}
+.mfin{font-family:var(--f-ar);font-size:28px;color:var(--gold);display:flex;flex-direction:column;align-items:center;gap:4px}
+.mfin small{font-family:var(--f-ui);font-size:13px;color:var(--muted)}
 .note{font-size:12.5px;color:var(--muted);margin-top:18px;text-align:center}
 @media (max-width:420px){.ayah .ar{font-size:25px}.memo .ar{font-size:28px}.stat b{font-size:19px}}
 
@@ -326,7 +328,7 @@ const LS = {
   get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,bgAudio:true,cont:true,adhan:{on:false,voice:1,p:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}},fs:30,pt:null,ptMethod:12,ptSchool:0};
+const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,bgAudio:true,cont:true,autoLoc:true,adhan:{on:false,voice:1,p:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}},fs:30,pt:null,ptMethod:12,ptSchool:0};
 let S = Object.assign({}, DEF_SETTINGS, LS.get("coran.settings",{}));
 let P = Object.assign({mem:{},log:{},last:null,read:null,fav:{},tasbih:0,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
 const saveS=()=>LS.set("coran.settings",S), saveP=()=>LS.set("coran.progress",P);
@@ -375,7 +377,7 @@ let queue=[],qi=0,rep=0,onTrack=null;
 const $=s=>document.querySelector(s);
 const ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const ICON_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-const BITRATES=[128,64,192,32],brOk={};
+const BITRATES=[128,64,192,32],brOk=LS.get("coran.br",{}); // source audio qui marche, retenue d'une fois sur l'autre
 const reciterName=()=>(RECITERS.find(r=>r[0]===S.reciter)||[,"ce récitateur"])[1];
 // Deuxième source pour les sourates entières (mp3quran.net), essayée si la première échoue.
 const SURAH_ALT={"ar.alafasy":"server8.mp3quran.net/afs","ar.abdurrahmaansudais":"server11.mp3quran.net/sds","ar.abdulbasitmurattal":"server7.mp3quran.net/basit","ar.husary":"server13.mp3quran.net/husr","ar.minshawi":"server10.mp3quran.net/minsh","ar.mahermuaiqly":"server12.mp3quran.net/maher","ar.shaatree":"server11.mp3quran.net/shatri","ar.ahmedajamy":"server10.mp3quran.net/ajm"};
@@ -395,11 +397,11 @@ function playCur(){const it=queue[qi];if(!it){if(afterQueue){const f=afterQueue;
   setSrc(it);
   $("#player").classList.add("on");$("#pLbl").textContent=it.label+(audio._repeat>1?` · ${rep+1}/${audio._repeat}`:"");$("#pPlay").innerHTML=ICON_PAUSE;
   document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));
-  if(it.a&&!document.hidden){const el=document.getElementById("a"+it.a);if(el){el.classList.add("playing");if(queue.length>1)el.scrollIntoView({behavior:"smooth",block:"center"})}}
+  if(it.a&&!document.hidden){const el=(it.s&&document.getElementById(`v${it.s}-${it.a}`))||document.getElementById("a"+it.a);if(el){el.classList.add("playing");if(queue.length>1)el.scrollIntoView({behavior:"smooth",block:"center"})}}
   setSession(it);if(onTrack)onTrack(it)}
 audio.addEventListener("ended",()=>{rep++;if(rep<audio._repeat&&!queue[qi].once){playCur();return}rep=0;qi++;playCur()});
 audio.addEventListener("error",()=>failCur());
-audio.addEventListener("playing",()=>{const it=queue[qi];if(it&&it._c)brOk[(it.kind||"audio")+"|"+S.reciter]=it._c[it._i].b});
+audio.addEventListener("playing",()=>{const it=queue[qi];if(it&&it._c){const k=(it.kind||"audio")+"|"+S.reciter,b=it._c[it._i].b;if(brOk[k]!==b){brOk[k]=b;LS.set("coran.br",brOk)}}});
 audio.addEventListener("play",()=>{$("#pPlay").innerHTML=ICON_PAUSE;if("mediaSession" in navigator)navigator.mediaSession.playbackState="playing"});
 audio.addEventListener("pause",()=>{$("#pPlay").innerHTML=ICON_PLAY;if("mediaSession" in navigator)navigator.mediaSession.playbackState="paused"});
 function stopAudio(){afterQueue=null;audio.pause();audio.removeAttribute("src");audio.load();queue=[];$("#player").classList.remove("on");document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));if("mediaSession" in navigator){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}}
@@ -415,7 +417,7 @@ if("mediaSession" in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms
   h("previoustrack",()=>{if(audio.currentTime>3||qi===0){audio.currentTime=0}else{qi--;rep=0;playCur()}});
   h("seekbackward",d=>{audio.currentTime=Math.max(0,audio.currentTime-((d&&d.seekOffset)||10))});
   h("seekforward",d=>{audio.currentTime=Math.min(audio.duration||1e9,audio.currentTime+((d&&d.seekOffset)||10))});}
-function playVerses(n,list,repeat){const items=[];if(S.bismAudio&&n!==1&&n!==9&&list.length>1&&list[0].a===1)items.push({g:1,label:"Bismillah",once:true});list.forEach(x=>items.push({g:x.g,a:x.a,label:`${SURAHS[n-1].name} · verset ${x.a}`}));playQueue(items,repeat);chain(n,list,repeat)}
+function playVerses(n,list,repeat){const items=[];if(S.bismAudio&&n!==1&&n!==9&&list.length>1&&list[0].a===1)items.push({g:1,label:"Bismillah",once:true});list.forEach(x=>items.push({g:x.g,a:x.a,s:n,label:`${SURAHS[n-1].name} · verset ${x.a}`}));playQueue(items,repeat);chain(n,list,repeat)}
 // Sourate entière : un seul fichier audio, qui continue écran verrouillé ou app en arrière-plan.
 // Si ce fichier n'existe pas pour ce récitateur, on repasse en lecture verset par verset.
 function playAyahs(n,list,repeat){
@@ -430,7 +432,12 @@ function chain(n,list,repeat){
   if(!S.cont||n>=114||(repeat||1)!==1||!list.length||list[list.length-1].a!==SURAHS[n-1].count)return;
   loadSurah(n+1).catch(()=>{}); // préchargement, pour enchaîner sans attente
   afterQueue=()=>{
-    const r=route(),go=d=>{if(!document.hidden&&(r.v==="coran"||r.v==="s")&&r.s===n)location.hash=r.v==="coran"?`#/coran/${n+1}`:`#/s/${n+1}`;playAyahs(n+1,d,1)};
+    const r=route(),go=d=>{
+      if(!document.hidden){
+        if(r.v==="coran"&&document.getElementById("sh"+n)){if(mus)mus.ensure(n+1).then(()=>{const el=document.getElementById("sh"+(n+1));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})})}
+        else if(r.v==="s"&&r.s===n)location.hash=`#/s/${n+1}`;
+      }
+      playAyahs(n+1,d,1)};
     if(mem[n+1])return go(mem[n+1]);
     loadSurah(n+1).then(go,()=>{toast("Sourate suivante indisponible");stopAudio()});
   };
@@ -751,8 +758,8 @@ function locForm(){return `<div class="loc"><button class="btn primary" id="ptGe
   <div class="loc"><input id="ptCity" placeholder="Ville (ex. Paris)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.city:"")}"><input id="ptCountry" placeholder="Pays (ex. France)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.country:"")}"><button class="btn" id="ptCityBtn">Valider</button></div>`}
 function bindLoc(app){
   $("#ptGeo").onclick=()=>{if(!navigator.geolocation){toast("Géolocalisation indisponible");return}toast("Recherche de ta position…");
-    navigator.geolocation.getCurrentPosition(p=>{S.pt={mode:"geo",lat:p.coords.latitude,lng:p.coords.longitude,label:"Ma position"};saveS();render()},()=>toast("Position refusée : entre ta ville"),{timeout:15000,maximumAge:3600000})};
-  $("#ptCityBtn").onclick=()=>{const c=$("#ptCity").value.trim(),k=$("#ptCountry").value.trim();if(!c||!k){toast("Entre la ville et le pays");return}S.pt={mode:"city",city:c,country:k,label:c};saveS();render()};
+    navigator.geolocation.getCurrentPosition(p=>{S.pt={mode:"geo",lat:p.coords.latitude,lng:p.coords.longitude,label:"Ma position"};S.qibla={lat:p.coords.latitude,lng:p.coords.longitude};S.autoLoc=true;saveS();render()},()=>toast("Position refusée : entre ta ville"),{timeout:15000,maximumAge:3600000})};
+  $("#ptCityBtn").onclick=()=>{const c=$("#ptCity").value.trim(),k=$("#ptCountry").value.trim();if(!c||!k){toast("Entre la ville et le pays");return}S.pt={mode:"city",city:c,country:k,label:c};S.autoLoc=false;saveS();render()};
 }
 async function viewPrayer(app,id){
   clearInterval(ptTimer);
@@ -777,18 +784,40 @@ async function viewPrayer(app,id){
     <div class="card pad settings">
       <label>Méthode de calcul<select id="ptM">${PT_METHODS.map(([v,l])=>`<option value="${v}" ${S.ptMethod===v?"selected":""}>${l}</option>`).join("")}</select></label>
       <label>Asr<select id="ptS"><option value="0" ${S.ptSchool===0?"selected":""}>Standard (Chafi'i, Maliki, Hanbali)</option><option value="1" ${S.ptSchool===1?"selected":""}>Hanafi</option></select></label>
-      <label><span>Lieu : ${esc(S.pt.label)}</span><button class="btn sm" id="ptChange">Changer</button></label>
+      <label><span>Localisation automatique<br><small class="muted">Utilise la position du téléphone, mise à jour à chaque ouverture</small></span><input class="switch" type="checkbox" id="ptAuto" ${S.autoLoc?"checked":""}></label>
+      <label><span>Lieu : ${esc(S.pt.label)}${S.pt.mode==="geo"?" 📍":""}</span><button class="btn sm" id="ptChange">Changer</button></label>
     </div>
     <div id="ptLoc"></div>
     <p class="note">Horaires calculés par aladhan.com. Ils peuvent différer de quelques minutes de ceux de ta mosquée : en cas de doute, suis le calendrier de ta mosquée.</p>`;
     $("#ptM").onchange=e=>{S.ptMethod=+e.target.value;saveS();render()};
     $("#ptS").onchange=e=>{S.ptSchool=+e.target.value;saveS();render()};
     bindAdhan();
+    $("#ptAuto").onchange=e=>{S.autoLoc=e.target.checked;saveS();if(S.autoLoc){locAt=0;autoLocate(true)}};
     $("#ptChange").onclick=()=>{$("#ptLoc").innerHTML=`<div class="card pad" style="margin-top:12px"><h2>Changer de lieu</h2>${locForm()}</div>`;bindLoc(app);$("#ptChange").disabled=true};
   };
   draw();
   ptTimer=setInterval(()=>{if(route().v!=="priere")return clearInterval(ptTimer);const l=$("#ptLoc");if(l&&l.innerHTML)return;const f=document.activeElement;if(f&&f!==document.body&&app.contains(f)&&/SELECT|INPUT/.test(f.tagName))return;draw()},30000);
 }
+
+/* ---------- Localisation automatique ---------- */
+// Au démarrage (et au retour dans l'app, au plus toutes les 30 min), on récupère la position
+// pour les horaires de prière et la Qibla. Rien n'est envoyé ailleurs qu'au calcul des horaires.
+let locAt=0;
+function autoLocate(force){
+  if(!navigator.geolocation||(!S.autoLoc&&!force))return;
+  if(!force&&S.pt&&S.pt.mode==="city")return; // l'utilisateur a choisi une ville : on la garde
+  if(!force&&Date.now()-locAt<30*60000)return;locAt=Date.now();
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat=p.coords.latitude,lng=p.coords.longitude;
+    const moved=!S.pt||S.pt.mode!=="geo"||kmBetween(S.pt.lat,S.pt.lng,lat,lng)>3;
+    S.qibla={lat,lng};
+    if(S.pt&&S.pt.mode==="city"&&!S.autoLoc){saveS();if(route().v==="qibla")render();if(force)toast("📍 Position mise à jour");return} // ville choisie : on ne touche qu'à la Qibla
+    if(moved){S.pt={mode:"geo",lat,lng,label:"Ma position"};saveS();const v=route().v;if(["home","priere","qibla"].includes(v))render();if(force)toast("📍 Position mise à jour")}
+    else saveS();
+  },e=>{if(force)toast(e&&e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone (Safari › Localisation)":"Position introuvable pour le moment")},{timeout:20000,maximumAge:10*60000});
+}
+function kmBetween(a1,o1,a2,o2){const r=x=>x*Math.PI/180,dp=r(a2-a1),dl=r(o2-o1);const h=Math.sin(dp/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoLocate()});
 
 /* ---------- Qibla ---------- */
 const KAABA=[21.422487,39.826206];
@@ -810,6 +839,7 @@ function startCompass(cb){
   listen();return Promise.resolve(true);
 }
 function viewQibla(app){
+  if(!S.qibla)autoLocate(true);
   const L=S.qibla||(S.pt&&S.pt.mode==="geo"?{lat:S.pt.lat,lng:S.pt.lng}:null);
   if(!L){app.innerHTML=`<h1>Qibla</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 12px">La direction de la Kaaba se calcule à partir de ta position. Elle reste sur cet appareil.</p><button class="btn primary" id="qGeo">📍 Utiliser ma position</button></div>`;
     $("#qGeo").onclick=()=>{if(!navigator.geolocation)return toast("Géolocalisation indisponible");toast("Recherche de ta position…");
@@ -829,7 +859,7 @@ function viewQibla(app){
     <div class="rowbtns"><button class="btn primary" id="qStart">🧭 Activer la boussole</button><button class="btn sm" id="qLoc">📍 Mettre à jour ma position</button></div>
   </div>
   <p class="note">Garde le téléphone à plat, loin des objets métalliques et des aimants. Si la direction semble fausse, calibre la boussole en dessinant un 8 avec le téléphone.</p>`;
-  $("#qLoc").onclick=()=>{S.qibla=null;delete S.qibla;if(S.pt&&S.pt.mode==="geo"){navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{S.qibla={lat:p.coords.latitude,lng:p.coords.longitude};saveS();render()},()=>toast("Position refusée"),{timeout:15000,enableHighAccuracy:true})}else{saveS();render()}};
+  $("#qLoc").onclick=()=>{locAt=0;autoLocate(true)};
   let got=false,last=null,okBuzz=false;
   $("#qStart").onclick=()=>{startCompass(h=>{
       if(!got){got=true;$("#qStart").style.display="none"}
@@ -845,29 +875,47 @@ function viewQibla(app){
 let readObs=null;
 const recSelect=()=>`<select class="btn sm recSel" aria-label="Récitateur" style="max-width:100%">${RECITERS.map(([v,l])=>`<option value="${v}" ${S.reciter===v?"selected":""}>🎙 ${l}</option>`).join("")}</select>`;
 function bindRec(app){app.querySelectorAll(".recSel").forEach(x=>x.onchange=e=>{S.reciter=e.target.value;saveS();if(queue.length)stopAudio();toast("Récitateur : "+reciterName())})}
-function viewMushaf(app,n,d,at){
-  const s=SURAHS[n-1];
-  const nav=`<div class="pager">${n>1?`<a class="btn" href="#/coran/${n-1}">← ${esc(SURAHS[n-2].name)}</a>`:"<span></span>"}${n<114?`<a class="btn" href="#/coran/${n+1}">${esc(SURAHS[n].name)} →</a>`:"<span></span>"}</div>`;
-  app.innerHTML=`
-  <div class="toolbar"><button class="btn primary" id="mpAll">${ICON_PLAY} Écouter</button>${at>1?`<button class="btn sm" id="mpFrom">Depuis v. ${at}</button>`:""}<a class="btn sm" href="#/s/${n}">Traduction</a>
-    <span class="fs"><button class="btn sm" id="fsM" aria-label="Réduire le texte">A−</button><button class="btn sm" id="fsP" aria-label="Agrandir le texte">A+</button></span></div>
-  <div class="toolbar">${recSelect()}</div>
-  <div class="card mushaf" id="mText" style="font-size:${S.fs}px">
-    <div class="mhead"><span class="mframe"><span class="orn">۞</span><span class="ar">${esc(s.ar||"سورة")}</span><span class="orn">۞</span></span><div style="font-family:var(--f-ui);font-size:13px;color:var(--muted);direction:ltr">${esc(s.name)} · ${esc(s.fr)} · ${s.count} versets</div></div>
+// Lecture simple en continu : les sourates s'enchaînent en faisant défiler, comme dans un mushaf.
+let mus=null;
+function surahBlock(n,d){const s=SURAHS[n-1];return `<section class="card mushaf" id="sh${n}" data-s="${n}">
+    <div class="mhead"><span class="mframe"><span class="orn">۞</span><span class="ar">${esc(s.ar||"سورة")}</span><span class="orn">۞</span></span><div style="font-family:var(--f-ui);font-size:13px;color:var(--muted);direction:ltr">${n}. ${esc(s.name)} · ${esc(s.fr)} · ${s.count} versets</div></div>
     ${n!==1&&n!==9?'<div class="bism" style="font-size:1em">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>':""}
-    ${d.map(x=>`<span class="v" id="a${x.a}" data-a="${x.a}">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></span>`).join(" ")}
-  </div>${nav}
-  <p class="note">Touche un verset pour l'écouter. Ta position de lecture est enregistrée automatiquement.</p>`;
-  const setFs=v=>{S.fs=Math.max(20,Math.min(48,v));saveS();$("#mText").style.fontSize=S.fs+"px"};
+    ${d.map(x=>`<span class="v" id="v${n}-${x.a}" data-s="${n}" data-a="${x.a}">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></span>`).join(" ")}
+  </section>`}
+function viewMushaf(app,n,d,at){
+  app.innerHTML=`
+  <div class="toolbar"><button class="btn primary" id="mpAll">${ICON_PLAY} Écouter</button><button class="btn sm" id="mpFrom" style="display:none"></button><a class="btn sm" id="mpTr" href="#/s/${n}">Traduction</a>
+    <span class="fs"><button class="btn sm" id="fsM" aria-label="Réduire le texte">A−</button><button class="btn sm" id="fsP" aria-label="Agrandir le texte">A+</button></span></div>
+  <div class="toolbar">${recSelect()}${n>1?`<a class="btn sm" href="#/coran/${n-1}">← ${esc(SURAHS[n-2].name)}</a>`:""}</div>
+  <div id="mWrap" style="--mfs:${S.fs}px">${surahBlock(n,d)}</div>
+  <div id="mMore" class="loading" style="padding:24px 0">${n<114?'<div class="spin"></div>Sourate suivante…':""}</div>
+  <p class="note">La lecture continue : fais défiler, la sourate suivante s'affiche toute seule. Touche un verset pour l'écouter. Ta position est enregistrée automatiquement.</p>`;
+  const wrap=$("#mWrap");let last=n,loading=false,cur={s:n,a:at||1};
+  const setFs=v=>{S.fs=Math.max(20,Math.min(48,v));saveS();wrap.style.setProperty("--mfs",S.fs+"px")};
   bindRec(app);$("#fsM").onclick=()=>setFs(S.fs-3);$("#fsP").onclick=()=>setFs(S.fs+3);
-  $("#mpAll").onclick=()=>playAyahs(n,d,1);
-  if($("#mpFrom"))$("#mpFrom").onclick=()=>playAyahs(n,d.slice(at-1),1);
-  app.querySelectorAll(".mushaf .v").forEach(v=>v.onclick=()=>{const x=d[+v.dataset.a-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],1)});
-  if(at>1){const el=document.getElementById("a"+at);if(el){el.classList.add("here");setTimeout(()=>{el.scrollIntoView({block:"start"});setTimeout(()=>el.classList.remove("here"),2500)},50)}}
-  P.read={s:n,a:at||1};saveP();
+  const upd=()=>{const b=$("#mpFrom");if(!b)return;b.style.display=cur.a>1?"":"none";b.textContent=`Depuis v. ${cur.a}`;$("#mpTr").href=`#/s/${cur.s}/lire/${cur.a}`;$("#mpAll").innerHTML=`${ICON_PLAY} Écouter ${esc(SURAHS[cur.s-1].name)}`};
+  $("#mpAll").onclick=()=>{const dd=mem[cur.s];if(dd)playAyahs(cur.s,dd,1)};
+  $("#mpFrom").onclick=()=>{const dd=mem[cur.s];if(dd)playAyahs(cur.s,dd.slice(cur.a-1),1)};
+  wrap.onclick=e=>{const v=e.target.closest(".v");if(!v)return;const sn=+v.dataset.s,a=+v.dataset.a,x=mem[sn]&&mem[sn][a-1];if(x)playQueue([{g:x.g,a,s:sn,label:`${SURAHS[sn-1].name} · verset ${a}`}],1)};
   if(readObs)readObs.disconnect();
-  readObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.boundingClientRect.top<innerHeight*0.5){const a=+e.target.dataset.a;if(route().v==="coran"){P.read={s:n,a};saveP()}}},{rootMargin:"-80px 0px -50% 0px"});
-  app.querySelectorAll(".mushaf .v").forEach(v=>readObs.observe(v));
+  readObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.boundingClientRect.top<innerHeight*0.5){
+      if(route().v!=="coran")return;const sn=+e.target.dataset.s,a=+e.target.dataset.a;
+      if(sn!==cur.s){$("#title").innerHTML=`${esc(SURAHS[sn-1].name)}<small>${sn}</small>`;history.replaceState(null,"",`#/coran/${sn}`)}
+      cur={s:sn,a};P.read={s:sn,a};saveP();upd()}},{rootMargin:"-80px 0px -50% 0px"});
+  const watch=root=>root.querySelectorAll(".v").forEach(v=>readObs.observe(v));
+  const append=async()=>{if(loading||last>=114)return;loading=true;const m=last+1;let dd;
+    try{dd=await loadSurah(m)}catch(e){loading=false;const mm=$("#mMore");if(mm)mm.innerHTML=`<button class="btn" id="mRetry">Réessayer de charger ${esc(SURAHS[m-1].name)}</button>`;const r=$("#mRetry");if(r)r.onclick=()=>{$("#mMore").innerHTML='<div class="spin"></div>Sourate suivante…';append()};return}
+    if(!document.body.contains(wrap)){loading=false;return}
+    wrap.insertAdjacentHTML("beforeend",surahBlock(m,dd));watch(document.getElementById("sh"+m));last=m;loading=false;
+    if(last>=114){const mm=$("#mMore");if(mm)mm.innerHTML='<div class="mfin">صَدَقَ ٱللَّهُ ٱلْعَظِيمُ<small>Fin du Coran</small></div>'}
+    else if(more&&isNear())append()};
+  const isNear=()=>{const mm=$("#mMore");return mm&&mm.getBoundingClientRect().top<innerHeight*2.5};
+  const more=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))append()},{rootMargin:"0px 0px 150% 0px"});
+  more.observe($("#mMore"));
+  mus={ensure:async m=>{while(last<m&&last<114){const before=last;await append();if(last===before)break}}};
+  watch(wrap);
+  if(at>1){const el=document.getElementById(`v${n}-${at}`);if(el){el.classList.add("here");setTimeout(()=>{el.scrollIntoView({block:"start"});setTimeout(()=>el.classList.remove("here"),2500)},50)}}
+  P.read={s:n,a:at||1};saveP();upd();
 }
 
 let memoLevel=0;
@@ -1001,7 +1049,7 @@ function viewSettings(app){
 }
 
 /* ---------- Démarrage ---------- */
-applyTheme();render();loadMeta();
+applyTheme();render();loadMeta();autoLocate();
 // Mise à jour automatique : on vérifie la version à chaque ouverture et on recharge une fois si elle a changé.
 if("serviceWorker" in navigator&&location.protocol==="https:"){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
