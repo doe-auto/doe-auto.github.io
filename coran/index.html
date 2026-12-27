@@ -6,9 +6,9 @@
 <title>Apprendre le Coran</title>
 <meta name="description" content="Lire, écouter, mémoriser et réviser le Coran, verset par verset.">
 <meta name="theme-color" content="#0f5c4d">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" href="icon-photo-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-photo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
@@ -430,6 +430,36 @@ table.rk{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}table
 .hero .scene .cres{right:8%;width:44px;box-shadow:-6px 4px 0 0 #fbe9b7}
 .settings select{max-width:62%;min-width:0;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+
+/* ---------- Douceur : ombres diffuses, coins arrondis, bordures légères ---------- */
+:root{--ink:#2a302d;--muted:#737b77;--line:#ece6da;--surface:#fffefb;--r:22px;
+  --shadow:0 1px 3px rgba(70,55,25,.04),0 10px 30px rgba(70,55,25,.06)}
+:root:not([data-palette]),:root[data-palette="emeraude"]{--bg:#f8f5ef;--surface-2:#f3efe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e3e8e5;--muted:#97a29d;--line:#26302c;--surface:#1a211e;--shadow:0 1px 3px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.25)}
+ :root:not([data-theme="light"]):not([data-palette]),:root:not([data-theme="light"])[data-palette="emeraude"]{--bg:#121715;--surface-2:#202825}}
+:root[data-theme="dark"]{--ink:#e3e8e5;--muted:#97a29d;--line:#26302c;--shadow:0 1px 3px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.25)}
+:root[data-theme="dark"]:not([data-palette]),:root[data-theme="dark"][data-palette="emeraude"]{--bg:#121715;--surface:#1a211e;--surface-2:#202825}
+body{line-height:1.6}
+h1{font-weight:600;letter-spacing:-.2px}
+h2{font-weight:600}
+.card{border-radius:var(--r)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent)!important;transition:transform .2s ease,box-shadow .2s ease}
+a.card:active,button.card:active,.btn:active,.tool:active{transform:scale(.97)}
+.hero{border-radius:26px!important}
+.cta{padding:16px 18px!important;gap:16px!important}
+.cta .ic{border-radius:50%!important;width:44px!important;height:44px!important}
+.tool{border-radius:20px!important;border-color:transparent!important}
+.tool span{border-radius:50%!important}
+.stat{border-color:transparent!important}
+.btn{border-radius:14px!important;border-color:color-mix(in srgb,var(--line) 80%,transparent)!important;transition:transform .15s ease,background .2s}
+.btn.primary{box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 25%,transparent)}
+.chip{border-color:color-mix(in srgb,var(--line) 80%,transparent)!important;padding:7px 14px!important}
+.ayah{border-color:transparent!important}
+nav.tabs .wrap{border-radius:28px!important;border-color:color-mix(in srgb,var(--line) 60%,transparent)!important;box-shadow:0 10px 36px rgba(40,30,10,.10)!important}
+header.top{border-bottom-color:transparent!important}
+.list{gap:12px}
+input,select,textarea{border-radius:12px!important}
+.fade{animation-duration:.45s!important}
+@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -438,7 +468,7 @@ table.rk{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}table
 setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},700)},1700)})()</script>
 <header class="top"><div class="wrap">
   <a class="iconbtn" id="back" href="#/" aria-label="Retour" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
-  <img class="logo" id="logo" src="icon-192.png" alt="">
+  <img class="logo" id="logo" src="icon-photo-192.png" alt="">
   <div class="brand" id="title">Apprendre le Coran</div>
   <a class="iconbtn" href="#/reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>
   <button class="iconbtn" id="themeBtn" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
@@ -599,7 +629,7 @@ audio.addEventListener("timeupdate",()=>{if(!sleepAt)return;const left=sleepAt-D
 // Écran de verrouillage / centre de contrôle (iPhone, Android)
 function setSession(it){if(!("mediaSession" in navigator)||typeof MediaMetadata==="undefined")return;
   const rec=(RECITERS.find(r=>r[0]===S.reciter)||[,""])[1];
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:rec,album:"Coran",artwork:[{src:new URL("icon.svg",location.href).href,sizes:"512x512",type:"image/svg+xml"}]})}catch(e){}}
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:rec,album:"Coran",artwork:[{src:new URL("icon-photo-512.png",location.href).href,sizes:"512x512",type:"image/png"}]})}catch(e){}}
 if("mediaSession" in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
   h("play",()=>audio.play().catch(()=>{}));h("pause",()=>audio.pause());h("stop",stopAudio);
   h("nexttrack",()=>{if(qi<queue.length-1){qi++;rep=0;playCur()}});
@@ -1215,8 +1245,8 @@ function adhanPlay(name,test){
   adhanEl.onended=adhanStop;
   $("#adLbl").textContent=test?"Adhan · essai":`C'est l'heure de ${name}`;$("#adBar").classList.add("on");
   go();
-  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:test?"Adhan":`C'est l'heure de ${name}`,artist:"Appel à la prière",album:S.pt?S.pt.label:"",artwork:[{src:"icon.svg",sizes:"512x512",type:"image/svg+xml"}]})}catch(e){}
-  if(!test&&document.hidden&&"Notification" in window&&Notification.permission==="granted")navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(`C'est l'heure de ${name}`,{body:S.pt?S.pt.label:"",icon:"icon.svg",tag:"adhan"})).catch(()=>{});
+  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:test?"Adhan":`C'est l'heure de ${name}`,artist:"Appel à la prière",album:S.pt?S.pt.label:"",artwork:[{src:"icon-photo-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+  if(!test&&document.hidden&&"Notification" in window&&Notification.permission==="granted")navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(`C'est l'heure de ${name}`,{body:S.pt?S.pt.label:"",icon:"icon-photo-192.png",tag:"adhan"})).catch(()=>{});
 }
 function adhanStop(){adhanEl.pause();adhanEl.removeAttribute("src");adhanEl.load();$("#adBar").classList.remove("on");adhanEl.onended=null;setTimeout(()=>keepAwake(),300)}
 /* ---- Veille de l'adhan ----
@@ -1236,7 +1266,7 @@ function keepAwake(){
 }
 function stopKeep(){if(adhanEl.dataset.keep==="1"){adhanEl.pause();adhanEl.loop=false;adhanEl.dataset.keep="";adhanEl.removeAttribute("src");adhanEl.load()}renderKeep()}
 async function keepMeta(){if(!("mediaSession" in navigator)||!isKeeping())return;let t="";try{const nx=nextPrayer(await ptDays(2));if(nx)t=`Prochaine : ${nx.f} à ${nx.t}`}catch(e){}
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Adhan en veille",artist:t||"Apprendre le Coran",album:S.pt?S.pt.label:"",artwork:[{src:"icon.svg",sizes:"512x512",type:"image/svg+xml"}]})}catch(e){}}
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Adhan en veille",artist:t||"Apprendre le Coran",album:S.pt?S.pt.label:"",artwork:[{src:"icon-photo-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
 function renderKeep(){const el=$("#adKeepSt");if(!el)return;const on=isKeeping()||(!audio.paused&&S.adhan.on&&S.adhan.keep);
   el.className="keepst "+(on?"ok":"");el.innerHTML=on?"🟢 Veille active : l'adhan sonnera même écran verrouillé":(S.adhan.on&&S.adhan.keep?"⚪ Veille en pause : touche l'écran pour la relancer":"")}
 // Pendant la veille (ou la récitation), le lecteur reste actif en arrière-plan : on vérifie l'heure à chaque tic.
