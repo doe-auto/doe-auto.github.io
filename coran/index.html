@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Apprendre le Coran</title>
+<title>Iqra</title>
+<meta name="apple-mobile-web-app-title" content="Iqra">
 <meta name="description" content="Lire, écouter, mémoriser et réviser le Coran, verset par verset.">
 <meta name="theme-color" content="#0f5c4d">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-photo-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-photo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -396,7 +397,8 @@ body.immOn .player,body.immOn nav.tabs{visibility:hidden}
 #splash.out{opacity:0;pointer-events:none}
 .sp-in{position:relative;text-align:center;color:#fff;animation:spup 1s ease-out}
 .sp-ar{font-family:var(--f-ar);font-size:30px;color:#ffe2a0;text-shadow:0 0 18px rgba(255,210,120,.5)}
-.sp-t{font-family:var(--f-title);font-size:26px;font-weight:700;margin-top:6px;letter-spacing:.3px}
+.sp-s{font-size:14px;opacity:.75;margin-top:4px;font-family:var(--f-ar),var(--f-ui)}
+.sp-t{font-family:var(--f-title);font-size:34px;font-weight:700;margin-top:6px;letter-spacing:.3px}
 @keyframes spup{from{opacity:0;transform:translateY(12px)}}
 .sc-photo{background:#0b0906}
 .sc-photo .ph{position:absolute;inset:0;background:url(mosquee.jpg) center 62%/cover no-repeat}
@@ -465,13 +467,13 @@ input,select,textarea{border-radius:12px!important}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div><div class="sp-t">Apprendre le Coran</div></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div><div class="sp-t">Iqra</div><div class="sp-s">اقْرَأْ · Coran et prière</div></div></div>
 <script>(function(){var s=document.getElementById("splash");if(sessionStorage.getItem("coran.sp")){s.remove();return}sessionStorage.setItem("coran.sp","1");
 setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},700)},1700)})()</script>
 <header class="top"><div class="wrap">
   <a class="iconbtn" id="back" href="#/" aria-label="Retour" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
   <img class="logo" id="logo" src="icon-photo-192.png" alt="">
-  <div class="brand" id="title">Apprendre le Coran</div>
+  <div class="brand" id="title">Iqra</div>
   <a class="iconbtn" href="#/reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>
   <button class="iconbtn" id="themeBtn" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
 </div></header>
@@ -693,7 +695,7 @@ async function render(){
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.t===(r.v==="s"?"sourates":r.v==="qibla"?"priere":["favoris","tasbih","recherche","fetes","khatm"].includes(r.v)?"home":r.v==="apprendre"?"priere":r.v)));
   const sub=["qibla","favoris","tasbih","recherche","fetes","khatm","apprendre"].includes(r.v);$("#logo").style.display=r.v==="s"||sub?"none":"";app.classList.remove("fade");void app.offsetWidth;app.classList.add("fade");clearTimeout(window._fd);window._fd=setTimeout(()=>app.classList.remove("fade"),600);$("#back").style.display=r.v==="s"||sub?"grid":"none";
   $("#back").href=r.v==="apprendre"?(location.hash.split("/").length>2?"#/apprendre":"#/"):r.v==="qibla"?"#/priere":sub?"#/":r.v==="s"&&r.m!=="lire"?`#/s/${r.s}`:"#/sourates";
-  $("#title").innerHTML=r.v==="s"&&SURAHS[r.s-1]?`${esc(SURAHS[r.s-1].name)}<small>${r.s}</small>`:"Apprendre le Coran";
+  $("#title").innerHTML=r.v==="s"&&SURAHS[r.s-1]?`${esc(SURAHS[r.s-1].name)}<small>${r.s}</small>`:"Iqra";
   updDot();
   if(r.v==="home")return viewHome(app);
   if(r.v==="sourates")return viewList(app);
@@ -1084,7 +1086,7 @@ async function shareVerse(n,a){
   y+=-lh/2+30;const lg=ctx.createLinearGradient(W/2-300,0,W/2+300,0);lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(.5,glow);lg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=lg;ctx.fillRect(W/2-300,y,600,4);y+=50+flh/2;
   ctx.direction="ltr";ctx.font=`700 ${fsz}px Inter, sans-serif`;ctx.fillStyle="#fbf3dc";ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=12;fl.forEach(l=>{ctx.fillText(l,W/2,y);y+=flh});
   ctx.shadowBlur=8;ctx.font="600 36px Inter, sans-serif";ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillText(`Sourate ${SURAHS[n-1].name} · verset ${a}`,W/2,H-210);
-  ctx.font="500 28px Inter, sans-serif";ctx.fillStyle="rgba(255,255,255,.6)";ctx.fillText("Apprendre le Coran",W/2,H-160);
+  ctx.font="500 28px Inter, sans-serif";ctx.fillStyle="rgba(255,255,255,.6)";ctx.fillText("Iqra",W/2,H-160);
   const blob=await new Promise(r=>c.toBlob(r,"image/png"));const name=`coran-${n}-${a}.png`;const file=new File([blob],name,{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${SURAHS[n-1].name} ${a}`});return}catch(e){if(e&&e.name==="AbortError")return}}
   const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast("Image enregistrée")}
@@ -1268,7 +1270,7 @@ function keepAwake(){
 }
 function stopKeep(){if(adhanEl.dataset.keep==="1"){adhanEl.pause();adhanEl.loop=false;adhanEl.dataset.keep="";adhanEl.removeAttribute("src");adhanEl.load()}renderKeep()}
 async function keepMeta(){if(!("mediaSession" in navigator)||!isKeeping())return;let t="";try{const nx=nextPrayer(await ptDays(2));if(nx)t=`Prochaine : ${nx.f} à ${nx.t}`}catch(e){}
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Adhan en veille",artist:t||"Apprendre le Coran",album:S.pt?S.pt.label:"",artwork:[{src:"icon-photo-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Adhan en veille",artist:t||"Iqra",album:S.pt?S.pt.label:"",artwork:[{src:"icon-photo-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
 function renderKeep(){const el=$("#adKeepSt");if(!el)return;const on=isKeeping()||(!audio.paused&&S.adhan.on&&S.adhan.keep);
   el.className="keepst "+(on?"ok":"");el.innerHTML=on?"🟢 Veille active : l'adhan sonnera même écran verrouillé":(S.adhan.on&&S.adhan.keep?"⚪ Veille en pause : touche l'écran pour la relancer":"")}
 // Pendant la veille (ou la récitation), le lecteur reste actif en arrière-plan : on vérifie l'heure à chaque tic.
@@ -1314,7 +1316,7 @@ async function exportIcs(){
     const z=d=>d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
     const place=(S.pt.label||"").replace(/[\\;,]/g," ");
     const loc=S.pt.mode==="geo"?`${S.pt.lat.toFixed(3)},${S.pt.lng.toFixed(3)}`:`${S.pt.city}-${S.pt.country}`;
-    const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Apprendre le Coran//Horaires de priere//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Horaires de prière"];
+    const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Iqra//Horaires de priere//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Horaires de prière"];
     const stamp=z(new Date());
     for(const d of days)for(const [k,f,,ar] of sel){
       const [h,m]=d.t[k].split(":").map(Number);const st=new Date(d.iso+"T00:00:00");st.setHours(h,m,0,0);const en=new Date(st.getTime()+15*60000);
