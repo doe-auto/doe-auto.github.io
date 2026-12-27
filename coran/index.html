@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon-photo-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Inter:wght@400;500;600;700&family=Literata:opsz,wght@7..72,600;7..72,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap">
 <style>
 :root{
   --bg:#f6f2ea; --surface:#fffdf8; --surface-2:#f0ebe0; --ink:#1d2421; --muted:#66706b; --line:#e2dbcd;
@@ -464,6 +464,62 @@ header.top{border-bottom-color:transparent!important}
 input,select,textarea{border-radius:12px!important}
 .fade{animation-duration:.45s!important}
 @media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
+
+/* ---------- Design sobre : une couleur dorée, typographie de livre, moins de boîtes ---------- */
+:root{--f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;--f-title:"Cormorant Garamond",Georgia,"Times New Roman",serif}
+:root[data-palette="dore"]{--accent:#8a6424;--accent-ink:#fff;--accent-soft:#f1e8d6;--gold:#8a6424;--gold-soft:#f1e8d6;--hero1:#2a2116;--hero2:#0f0c08;
+  --bg:#f7f4ee;--surface:#fffdfa;--surface-2:#f1ece3;--line:#e6dfd2;--ink:#221d17;--muted:#7a7165;--ok:#5d7a3a;--ok-soft:#ebf0e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-palette="dore"]{--accent:#d8b26a;--accent-ink:#1a140b;--accent-soft:#2b2317;--gold:#d8b26a;--gold-soft:#2b2317;--hero1:#221b11;--hero2:#0b0906;
+  --bg:#0e0c09;--surface:#161310;--surface-2:#1e1a15;--line:#2b261f;--ink:#ece5d8;--muted:#9c9384;--ok:#a9c07a;--ok-soft:#232a17}}
+:root[data-theme="dark"][data-palette="dore"]{--accent:#d8b26a;--accent-ink:#1a140b;--accent-soft:#2b2317;--gold:#d8b26a;--gold-soft:#2b2317;--hero1:#221b11;--hero2:#0b0906;
+  --bg:#0e0c09;--surface:#161310;--surface-2:#1e1a15;--line:#2b261f;--ink:#ece5d8;--muted:#9c9384;--ok:#a9c07a;--ok-soft:#232a17}
+body{font-size:15.5px;letter-spacing:-.005em}
+h1,.brand,.hero h1,.ptnext .big,.surah-title,.mtitle{font-family:var(--f-title)!important;font-weight:600!important;letter-spacing:0!important}
+h1{font-size:32px!important;line-height:1.1}
+.brand{font-size:24px!important}
+h2{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:.01em}
+/* moins de boîtes : cartes à plat, filet fin */
+.card{box-shadow:none!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.hero{box-shadow:none!important;border-radius:18px!important}
+.btn.primary{box-shadow:none!important}
+.btn{border-radius:10px!important}
+.cta .ic{background:transparent!important;border:1px solid var(--line);color:var(--accent)!important;border-radius:50%!important}
+.cta .ic .i,.cta .ic svg{width:21px;height:21px}
+.i{width:20px;height:20px;flex:none;vertical-align:middle}.i.sm{width:14px;height:14px}
+.btn .i{width:17px;height:17px}
+/* raccourcis : simples icônes au trait, sans cartes ni couleurs */
+.tools{gap:4px!important}
+.tool{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;font-weight:500!important;font-size:12px!important;flex:0 0 70px!important}
+.tool span{background:transparent!important;border:1px solid var(--line);width:48px!important;height:48px!important;color:var(--accent)}
+.tool span .i{width:22px;height:22px}
+/* chiffres du jour : texte simple séparé par des filets */
+.stats{gap:0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0}
+.stat{border:0!important;background:none!important;border-radius:0!important}
+.stat+.stat{border-left:1px solid var(--line)!important}
+.stat b,.stat strong,.stat .n{font-family:var(--f-title);font-size:28px;font-weight:600;color:var(--ink)}
+/* barre du bas classique, pleine largeur */
+nav.tabs{background:color-mix(in srgb,var(--bg) 94%,transparent)!important;border-top:1px solid var(--line)!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;pointer-events:auto!important;backdrop-filter:blur(12px)}
+nav.tabs .wrap{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;height:58px!important;backdrop-filter:none!important}
+nav.tabs a svg{padding:2px 14px!important}
+nav.tabs a.on svg{background:none!important}
+nav.tabs a.on{color:var(--accent)!important}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+.player{bottom:calc(58px + env(safe-area-inset-bottom,0px))!important}
+.toast{bottom:calc(130px + env(safe-area-inset-bottom,0px))!important}
+.chip{border-radius:8px!important;font-weight:500!important}
+.chip.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.ptnext{border-radius:18px!important}
+.lnum{font-family:var(--f-title);font-size:64px;font-weight:600;color:var(--accent);line-height:1}
+.emptyic .i{width:40px;height:40px;color:var(--muted)}
+.ldot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px;vertical-align:middle}.ldot.on{background:#3f9b5a}
+.imm-b .i{width:22px;height:22px}
+.adic .i{width:22px;height:22px}
+.fete{background:var(--surface)!important}
+.badge{border-radius:6px!important}
+h1,.brand,.hero h1,.ptnext .big,.stat b,.fdate b,.lnum{font-variant-numeric:lining-nums tabular-nums}
+.cta.gold{background:var(--surface)!important}
+.list>.cta,.list>a.card,.list>.card{margin-bottom:0!important}
+.list{display:flex;flex-direction:column;gap:10px!important}
 </style>
 </head>
 <body>
@@ -497,9 +553,29 @@ setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},7
 </div></nav>
 
 <div class="toast" id="toast"></div>
-<div class="adbar" id="adBar" role="alert"><div class="wrap"><div class="card"><span class="adic">🕌</span><div class="lbl" id="adLbl"></div><button class="btn sm" id="adStop">■ Arrêter</button></div></div></div>
+<div class="adbar" id="adBar" role="alert"><div class="wrap"><div class="card"><span class="adic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21v-8.5a6.5 5 0 0113 0V21M3 21h18M12 7.5V4.5M10 21v-3.5a2 2 0 014 0V21"/></svg></span><div class="lbl" id="adLbl"></div><button class="btn sm" id="adStop">■ Arrêter</button></div></div></div>
 
 <script>
+// Icônes au trait (dessinées pour l'app)
+const ICO={search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+ star:'<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8z"/>',
+ beads:'<circle cx="12" cy="4.5" r="1.8"/><circle cx="7" cy="6.5" r="1.8"/><circle cx="17" cy="6.5" r="1.8"/><circle cx="5" cy="11.5" r="1.8"/><circle cx="19" cy="11.5" r="1.8"/><circle cx="7.5" cy="16" r="1.8"/><circle cx="16.5" cy="16" r="1.8"/><path d="M12 17v4"/>',
+ kaaba:'<path d="M4 7.5L12 4l8 3.5v10L12 21l-8-3.5z"/><path d="M4 7.5L12 11l8-3.5M12 11v10M4 11l8 3.5 8-3.5"/>',
+ mihrab:'<path d="M6 21v-9a6 6 0 0112 0v9"/><path d="M3.5 21h17M12 3v2.5M9.5 21v-5a2.5 2.5 0 015 0v5"/>',
+ book:'<path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5V20"/>',
+ headphones:'<path d="M4.5 15v-2.5a7.5 7.5 0 0115 0V15"/><rect x="3.5" y="14" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4" height="6.5" rx="1.6"/>',
+ moon:'<path d="M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z"/>',
+ mosque:'<path d="M5.5 21v-8.5a6.5 5 0 0113 0V21M3 21h18M12 7.5V4.5M10 21v-3.5a2 2 0 014 0V21"/>',
+ drop:'<path d="M12 3.5s6 6.4 6 10.8a6 6 0 01-12 0c0-4.4 6-10.8 6-10.8z"/>',
+ scroll:'<path d="M7 3.5h10a1.5 1.5 0 011.5 1.5v14a1.5 1.5 0 01-1.5 1.5H7A1.5 1.5 0 015.5 19V5A1.5 1.5 0 017 3.5zM9 8h6M9 12h6M9 16h3.5"/>',
+ check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.6 2.6 4.9-5.4"/>',
+ calendar:'<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+ pin:'<path d="M12 21s6.5-5.8 6.5-11.2a6.5 6.5 0 00-13 0C5.5 15.2 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+ share:'<path d="M12 3.5v11.5M8 7.5l4-4 4 4M5.5 12.5V19a1.5 1.5 0 001.5 1.5h10a1.5 1.5 0 001.5-1.5v-6.5"/>',
+ palette:'<path d="M12 3.5a8.5 8.5 0 100 17c1 0 1.5-.7 1.5-1.4 0-.8-.6-1.1-.6-1.9 0-.9.7-1.5 1.6-1.5h2a4 4 0 004-4c0-4.6-3.8-8.2-8.5-8.2z"/><circle cx="7.6" cy="11" r=".9"/><circle cx="10" cy="7.3" r=".9"/><circle cx="14.4" cy="7.3" r=".9"/>',
+ prev:'<path d="M6.5 5.5v13M18 5.5l-8.5 6.5 8.5 6.5z"/>',next:'<path d="M17.5 5.5v13M6 5.5l8.5 6.5L6 18.5z"/>',
+ compass:'<circle cx="12" cy="12" r="8.5"/><path d="M15.3 8.7l-1.9 4.7-4.7 1.9 1.9-4.7z"/>'};
+const I=(k,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 "use strict";
 /* ---------- Données de base ---------- */
 const API = "https://api.alquran.cloud/v1";
@@ -542,7 +618,7 @@ const LS = {
   get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 };
-const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,bgAudio:true,cont:true,autoLoc:true,palette:"emeraude",arFont:"amiri",scene:"photo",heroScene:true,adhan:{on:false,keep:1,voice:1,p:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}},fs:30,pt:null,ptMethod:12,ptSchool:0};
+const DEF_SETTINGS={reciter:"ar.alafasy",translit:true,trans:true,repeat:1,speed:1,goal:5,theme:"auto",bismAudio:true,bgAudio:true,cont:true,autoLoc:true,palette:"dore",arFont:"amiri",scene:"photo",heroScene:true,adhan:{on:false,keep:1,voice:1,p:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}},fs:30,pt:null,ptMethod:12,ptSchool:0};
 let S = Object.assign({}, DEF_SETTINGS, LS.get("coran.settings",{}));
 let P = Object.assign({mem:{},log:{},last:null,read:null,fav:{},tasbih:0,quiz:{ok:0,total:0}}, LS.get("coran.progress",{}));
 const saveS=()=>LS.set("coran.settings",S), saveP=()=>LS.set("coran.progress",P);
@@ -600,13 +676,13 @@ function audioUrls(kind,n){const k=kind+"|"+S.reciter,first=brOk[k];
   const alt=SURAH_ALT[S.reciter];if(kind==="audio-surah"&&alt){const a={b:"alt",u:`https://${alt}/${String(n).padStart(3,"0")}.mp3`};if(first==="alt")list.unshift(a);else list.push(a)}
   return list}
 function setSrc(it){const url=it._c[it._i].u;audio.src=url;audio.playbackRate=S.speed;
-  audio.play().catch(e=>{if(e&&e.name==="AbortError")return;if(e&&e.name==="NotAllowedError"){$("#pPlay").innerHTML=ICON_PLAY;toast("Appuie sur ▶ pour reprendre");return}failCur(url)})}
+  audio.play().catch(e=>{if(e&&e.name==="AbortError")return;if(e&&e.name==="NotAllowedError"){$("#pPlay").innerHTML=ICON_PLAY;toast("Appuie sur lecture pour reprendre");return}failCur(url)})}
 function failCur(url){const it=queue[qi];if(!it||!it._c)return;const src=audio.getAttribute("src");if(!src||it._lastFail===src||(typeof url==="string"&&url!==src))return;it._lastFail=src;
   if(it._i<it._c.length-1){it._i++;return setSrc(it)}
   if(it.fallback)return it.fallback();toast(`Audio indisponible pour ${reciterName()}`);stopAudio()}
 let afterQueue=null;
 function playQueue(items,repeat,cb){afterQueue=null;queue=items;qi=0;rep=0;onTrack=cb||null;audio._repeat=repeat||1;playCur()}
-function playCur(){const it=queue[qi];if(!it){if(sleepSurah){sleepSurah=false;updSleep();toast("Bonne nuit 🌙");stopAudio();return}if(afterQueue){const f=afterQueue;afterQueue=null;return f()}stopAudio();return}
+function playCur(){const it=queue[qi];if(!it){if(sleepSurah){sleepSurah=false;updSleep();toast("Bonne nuit");stopAudio();return}if(afterQueue){const f=afterQueue;afterQueue=null;return f()}stopAudio();return}
   if(!it._c||it._r!==S.reciter){it._c=audioUrls(it.kind||"audio",it.kind==="audio-surah"?it.n:it.g);it._i=0;it._r=S.reciter}
   setSrc(it);
   $("#player").classList.add("on");$("#pLbl").textContent=it.label+(audio._repeat>1?` · ${rep+1}/${audio._repeat}`:"");$("#pPlay").innerHTML=ICON_PAUSE;
@@ -676,9 +752,9 @@ updCont();
 /* ---------- UI utilitaires ---------- */
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2000)}
 function applyTheme(){const h=document.documentElement;if(S.theme==="auto")h.removeAttribute("data-theme");else h.setAttribute("data-theme",S.theme);
-  h.setAttribute("data-palette",S.palette||"emeraude");h.setAttribute("data-arfont",S.arFont||"amiri");
+  h.setAttribute("data-palette",S.palette||"dore");h.setAttribute("data-arfont",S.arFont||"amiri");
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(PALETTES.find(x=>x[0]===S.palette)||PALETTES[0])[2]}
-const PALETTES=[["emeraude","Émeraude","#0f5c4d"],["nuit","Nuit bleue","#1e3a8a"],["sable","Sable doré","#8a5a1c"],["bordeaux","Bordeaux","#8c1d40"],["amethyste","Améthyste","#5b3a8e"]];
+const PALETTES=[["dore","Doré","#8a6424"],["emeraude","Émeraude","#0f5c4d"],["nuit","Nuit bleue","#1e3a8a"],["sable","Sable doré","#8a5a1c"],["bordeaux","Bordeaux","#8c1d40"],["amethyste","Améthyste","#5b3a8e"]];
 const AR_FONTS=[["amiri","Amiri Quran"],["sch","Scheherazade"],["naskh","Naskh moderne"]];
 $("#themeBtn").onclick=()=>{const dark=S.theme==="dark"||(S.theme==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);S.theme=dark?"light":"dark";saveS();applyTheme()};
 function updDot(){const n=dueList().length,d=$("#dueDot");d.style.display=n?"grid":"none";d.textContent=n>99?"99+":n}
@@ -755,17 +831,17 @@ function viewHome(app){
     <div class="hsm">${esc(dateLong())}</div>
     <h1>As-salâmu ʿalaykum</h1>
     <div class="hsm ar">السَّلَامُ عَلَيْكُمْ</div>${hijriToday()?`<div class="hsm">${esc(hijriToday())}</div>`:""}
-    <div id="homePt">${S.pt?"":`<a class="card cta" href="#/priere"><span class="ic">🕌</span><div><strong>Horaires de prière</strong><small>Choisis ta ville pour voir la prochaine prière</small></div></a>`}</div>
+    <div id="homePt">${S.pt?"":`<a class="card cta" href="#/priere"><span class="ic">${I("mosque")}</span><div><strong>Horaires de prière</strong><small>Choisis ta ville pour voir la prochaine prière</small></div></a>`}</div>
   </div>
   <div class="tools">
-    <a class="card tool" href="#/recherche"><span>🔎</span>Recherche</a>
-    <a class="card tool" href="#/favoris"><span>⭐</span>Favoris</a>
-    <a class="card tool" href="#/tasbih"><span>📿</span>Tasbih</a>
-    <a class="card tool" href="#/qibla"><span>🕋</span>Qibla</a>
-    <a class="card tool" href="#/apprendre"><span>🧎</span>Prière</a>
-    <a class="card tool" href="#/khatm"><span>📖</span>Khatm</a>
-    <a class="card tool" href="#/ecoute"><span>🎧</span>Immersif</a>
-    <a class="card tool" href="#/fetes"><span>🌙</span>Fêtes</a>
+    <a class="card tool" href="#/recherche"><span>${I("search")}</span>Recherche</a>
+    <a class="card tool" href="#/favoris"><span>${I("star")}</span>Favoris</a>
+    <a class="card tool" href="#/tasbih"><span>${I("beads")}</span>Tasbih</a>
+    <a class="card tool" href="#/qibla"><span>${I("kaaba")}</span>Qibla</a>
+    <a class="card tool" href="#/apprendre"><span>${I("mihrab")}</span>Prière</a>
+    <a class="card tool" href="#/khatm"><span>${I("book")}</span>Khatm</a>
+    <a class="card tool" href="#/ecoute"><span>${I("headphones")}</span>Immersif</a>
+    <a class="card tool" href="#/fetes"><span>${I("moon")}</span>Fêtes</a>
   </div>
   ${homeKhatm()}<div id="homeFete"></div>
   <div class="stats">
@@ -802,20 +878,20 @@ function viewRead(app,n,d){
   const s=SURAHS[n-1];
   app.innerHTML=surahHead(n,"lire")+`
   <div class="toolbar"><button class="btn primary" id="playAll">${ICON_PLAY} Écouter la sourate</button>
-  <a class="btn sm" href="#/coran/${n}">Lecture simple</a><a class="btn sm" href="#/ecoute/${n}">🌙 Immersif</a><button class="btn sm ${S.translit?"gold":""}" id="tgTr">Phonétique</button><button class="btn sm ${S.trans?"gold":""}" id="tgFr">Traduction</button></div>
+  <a class="btn sm" href="#/coran/${n}">Lecture simple</a><a class="btn sm" href="#/ecoute/${n}">${I("headphones")} Immersif</a><button class="btn sm ${S.translit?"gold":""}" id="tgTr">Phonétique</button><button class="btn sm ${S.trans?"gold":""}" id="tgFr">Traduction</button></div>
   <div class="toolbar">${recSelect()}</div>
   ${n!==1&&n!==9?'<div class="bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>':""}
   <div id="ayahs">${d.map(x=>{const m=!!P.mem[n+":"+x.a];return `<div class="card ayah" id="a${x.a}">
     <div class="ar">${esc(x.ar)}<span class="end">${arNum(x.a)}</span></div>
     ${S.translit?`<div class="tr">${esc(x.tr)}</div>`:""}${S.trans?`<div class="fr">${esc(x.fr)}</div>`:""}
-    <div class="acts"><button class="btn sm" data-play="${x.a}" aria-label="Écouter le verset ${x.a}">${ICON_PLAY} ${x.a}</button><a class="btn sm" href="#/s/${n}/memo/${x.a}">Mémoriser</a><button class="btn sm fav ${P.fav[n+":"+x.a]?"on":""}" data-fav="${x.a}" aria-label="Favori" aria-pressed="${P.fav[n+":"+x.a]?"true":"false"}">${P.fav[n+":"+x.a]?"★":"☆"}</button><button class="btn sm" data-share="${x.a}" aria-label="Partager le verset en image">📤</button><span class="sp"></span>${m?'<span class="badge">✓ Mémorisé</span>':""}</div></div>`}).join("")}</div>`;
+    <div class="acts"><button class="btn sm" data-play="${x.a}" aria-label="Écouter le verset ${x.a}">${ICON_PLAY} ${x.a}</button><a class="btn sm" href="#/s/${n}/memo/${x.a}">Mémoriser</a><button class="btn sm fav ${P.fav[n+":"+x.a]?"on":""}" data-fav="${x.a}" aria-label="Favori" aria-pressed="${P.fav[n+":"+x.a]?"true":"false"}">${P.fav[n+":"+x.a]?"★":"☆"}</button><button class="btn sm" data-share="${x.a}" aria-label="Partager le verset en image">${I("share")}</button><span class="sp"></span>${m?'<span class="badge">✓ Mémorisé</span>':""}</div></div>`}).join("")}</div>`;
   bindRec(app);$("#playAll").onclick=()=>playAyahs(n,d,1);
   $("#tgTr").onclick=()=>{S.translit=!S.translit;saveS();viewRead(app,n,d)};
   $("#tgFr").onclick=()=>{S.trans=!S.trans;saveS();viewRead(app,n,d)};
   app.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const x=d[+b.dataset.play-1];playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${x.a}`}],S.repeat)});
   app.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>shareVerse(n,+b.dataset.share));
   app.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const x=d[+b.dataset.fav-1],k=n+":"+x.a;
-    if(P.fav[k]){delete P.fav[k];toast("Retiré des favoris")}else{P.fav[k]={t:Date.now(),ar:words(x.ar).slice(0,10).join(" "),fr:(x.fr||"").slice(0,140)};toast("⭐ Ajouté aux favoris")}
+    if(P.fav[k]){delete P.fav[k];toast("Retiré des favoris")}else{P.fav[k]={t:Date.now(),ar:words(x.ar).slice(0,10).join(" "),fr:(x.fr||"").slice(0,140)};toast("Ajouté aux favoris")}
     saveP();const on=!!P.fav[k];b.classList.toggle("on",on);b.textContent=on?"★":"☆";b.setAttribute("aria-pressed",on?"true":"false")});
 }
 
@@ -854,10 +930,10 @@ function viewImm(n,d,a0){
   closeImm();const s=SURAHS[n-1],arName=s.ar||"";
   const el=document.createElement("div");el.id="imm";el.className="imm";el.style.setProperty("--glow",GLOW[S.scene]||GLOW.nuit);
   el.innerHTML=`${sceneHTML(S.scene)}<div class="imm-ui">
-   <div class="imm-top"><a class="imm-b" href="#/s/${n}" aria-label="Fermer">‹</a><div class="imm-pill"><span class="ar">${esc(arName)}</span><small>${esc(s.name)} · ${n}</small></div><span style="display:flex;gap:8px"><button class="imm-b" id="immSh" aria-label="Partager en image">📤</button><button class="imm-b" id="immBg" aria-label="Changer le paysage">🎨</button></span></div>
+   <div class="imm-top"><a class="imm-b" href="#/s/${n}" aria-label="Fermer">‹</a><div class="imm-pill"><span class="ar">${esc(arName)}</span><small>${esc(s.name)} · ${n}</small></div><span style="display:flex;gap:8px"><button class="imm-b" id="immSh" aria-label="Partager en image">${I("share")}</button><button class="imm-b" id="immBg" aria-label="Changer le paysage">${I("palette")}</button></span></div>
    <div class="imm-mid" id="immMid"><div class="imm-v" id="immV"></div></div>
    <div class="imm-bot"><div class="imm-prog"><i id="immProg"></i></div>
-    <div class="imm-ctl"><button class="imm-b" id="immPrev" aria-label="Verset précédent">⏮</button><button class="imm-b big" id="immPlay" aria-label="Lecture">${ICON_PLAY}</button><button class="imm-b" id="immNext" aria-label="Verset suivant">⏭</button></div>
+    <div class="imm-ctl"><button class="imm-b" id="immPrev" aria-label="Verset précédent">${I("prev")}</button><button class="imm-b big" id="immPlay" aria-label="Lecture">${ICON_PLAY}</button><button class="imm-b" id="immNext" aria-label="Verset suivant">${I("next")}</button></div>
     <div class="imm-rec">${esc(reciterName())}${S.cont?" · lecture continue":""}</div></div>
    <div class="imm-pick" id="immPick" hidden>${SCENES.map(([k,l])=>`<button class="scb ${S.scene===k?"on":""}" data-iscn="${k}">${sceneHTML(k)}<span>${l}</span></button>`).join("")}</div></div>`;
   document.body.appendChild(el);document.body.classList.add("immOn");
@@ -916,28 +992,28 @@ const DK={
  wuduEnd:{ar:"أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",tr:"Ach-hadu an lâ ilâha illa llâhu wahdahu lâ charîka lah, wa ach-hadu anna Muhammadan 'abduhu wa rasûluh",fr:"J'atteste qu'il n'y a de divinité qu'Allah, Seul, sans associé, et j'atteste que Muhammad est Son serviteur et Son messager."}
 };
 const WUDU=[
- {ic:"💭",t:"L'intention (niyya)",d:"Avoir dans le cœur l'intention de faire les ablutions pour se purifier en vue de la prière. Il n'est pas nécessaire de la prononcer. Utilise une eau pure, dans un endroit propre."},
- {ic:"🤲",t:"Dire « Bismillah »",d:"Commencer en prononçant le nom d'Allah.",k:"bism"},
- {ic:"🖐️",t:"Laver les mains",d:"Laver les deux mains jusqu'aux poignets, en passant l'eau entre les doigts.",rep:3},
- {ic:"💧",t:"Rincer la bouche",d:"Prendre de l'eau dans la main droite, la faire tourner dans la bouche, puis la rejeter.",rep:3},
- {ic:"👃",t:"Rincer le nez",d:"Aspirer un peu d'eau par le nez avec la main droite, puis la rejeter en s'aidant de la main gauche.",rep:3},
- {ic:"🙂",t:"Laver le visage",d:"Du haut du front (là où poussent les cheveux) jusqu'au menton, et d'une oreille à l'autre. Avec une barbe, y passer les doigts mouillés.",rep:3,f:1},
- {ic:"💪",t:"Laver les bras",d:"Du bout des doigts jusqu'aux coudes compris : d'abord le bras droit, puis le gauche.",rep:3,f:1},
- {ic:"🫳",t:"Essuyer la tête",d:"Passer les mains mouillées sur la tête, du front jusqu'à la nuque, puis les ramener vers l'avant.",rep:1,f:1},
- {ic:"👂",t:"Essuyer les oreilles",d:"Avec l'eau restée sur les mains : l'index à l'intérieur de l'oreille et le pouce derrière.",rep:1},
- {ic:"🦶",t:"Laver les pieds",d:"Jusqu'aux chevilles comprises, en passant l'eau entre les orteils : d'abord le pied droit, puis le gauche.",rep:3,f:1},
- {ic:"☝️",t:"L'invocation finale",d:"Après les ablutions, on prononce l'attestation de foi.",k:"wuduEnd"}
+ {t:"L'intention (niyya)",d:"Avoir dans le cœur l'intention de faire les ablutions pour se purifier en vue de la prière. Il n'est pas nécessaire de la prononcer. Utilise une eau pure, dans un endroit propre."},
+ {t:"Dire « Bismillah »",d:"Commencer en prononçant le nom d'Allah.",k:"bism"},
+ {t:"Laver les mains",d:"Laver les deux mains jusqu'aux poignets, en passant l'eau entre les doigts.",rep:3},
+ {t:"Rincer la bouche",d:"Prendre de l'eau dans la main droite, la faire tourner dans la bouche, puis la rejeter.",rep:3},
+ {t:"Rincer le nez",d:"Aspirer un peu d'eau par le nez avec la main droite, puis la rejeter en s'aidant de la main gauche.",rep:3},
+ {t:"Laver le visage",d:"Du haut du front (là où poussent les cheveux) jusqu'au menton, et d'une oreille à l'autre. Avec une barbe, y passer les doigts mouillés.",rep:3,f:1},
+ {t:"Laver les bras",d:"Du bout des doigts jusqu'aux coudes compris : d'abord le bras droit, puis le gauche.",rep:3,f:1},
+ {t:"Essuyer la tête",d:"Passer les mains mouillées sur la tête, du front jusqu'à la nuque, puis les ramener vers l'avant.",rep:1,f:1},
+ {t:"Essuyer les oreilles",d:"Avec l'eau restée sur les mains : l'index à l'intérieur de l'oreille et le pouce derrière.",rep:1},
+ {t:"Laver les pieds",d:"Jusqu'aux chevilles comprises, en passant l'eau entre les orteils : d'abord le pied droit, puis le gauche.",rep:3,f:1},
+ {t:"L'invocation finale",d:"Après les ablutions, on prononce l'attestation de foi.",k:"wuduEnd"}
 ];
 const SALATS=[["fajr","Fajr (Sobh)",2,"à voix haute"],["dhuhr","Dhohr",4,"à voix basse"],["asr","Asr",4,"à voix basse"],["maghrib","Maghrib",3,"à voix haute (2 premières rak'a)"],["isha","Icha",4,"à voix haute (2 premières rak'a)"]];
-function salatSteps(nb,name){const st=[{fig:"debout",t:"Avant de commencer",d:`Être en état d'ablutions, avec un corps, des vêtements et un lieu propres, le corps couvert, tourné vers la Qibla. Avoir dans le cœur l'intention de faire la prière du ${name} (${nb} rak'a).`,link:["#/qibla","🕋 Trouver la Qibla"]}];
+function salatSteps(nb,name){const st=[{fig:"debout",t:"Avant de commencer",d:`Être en état d'ablutions, avec un corps, des vêtements et un lieu propres, le corps couvert, tourné vers la Qibla. Avoir dans le cœur l'intention de faire la prière du ${name} (${nb} rak'a).`,link:["#/qibla","Trouver la Qibla"]}];
   const ord=["1re","2e","3e","4e"];
   for(let r=1;r<=nb;r++){const R=`${ord[r-1]} rak'a · `;
     if(r===1){st.push({fig:"takbir",t:R+"Le takbir d'ouverture",d:"Lever les mains à hauteur des épaules ou des oreilles en disant « Allahu akbar ». La prière commence : on ne parle plus et on ne regarde plus autour de soi.",k:"takbir"});
       st.push({fig:"qiyam",t:R+"L'invocation d'ouverture",d:"Debout, la main droite posée sur la gauche, le regard vers l'endroit de la prosternation. Cette invocation est recommandée (sunna).",k:"istiftah"});
       st.push({fig:"qiyam",t:R+"Protection et basmala",d:"On demande la protection d'Allah, puis on dit la basmala, à voix basse.",k:"taawwudh"})}
     else st.push({fig:"qiyam",t:R+"Se relever",d:`Se relever en disant « Allahu akbar » pour commencer la ${ord[r-1]} rak'a.`,k:"takbir"});
-    st.push({fig:"qiyam",t:R+"Al-Fatiha",d:"Réciter la sourate Al-Fatiha. Elle est obligatoire dans chaque rak'a. À la fin, on dit « Âmîn ».",k:"fatiha",link:["#/s/1/memo/1","📖 Apprendre Al-Fatiha"]});
-    if(r<=2)st.push({fig:"qiyam",t:R+"Une sourate",d:"Réciter une sourate ou quelques versets, par exemple Al-Ikhlas. On ne le fait que dans les deux premières rak'a.",k:"ikhlas",link:["#/s/112","📖 Sourate Al-Ikhlas"]});
+    st.push({fig:"qiyam",t:R+"Al-Fatiha",d:"Réciter la sourate Al-Fatiha. Elle est obligatoire dans chaque rak'a. À la fin, on dit « Âmîn ».",k:"fatiha",link:["#/s/1/memo/1","Apprendre Al-Fatiha"]});
+    if(r<=2)st.push({fig:"qiyam",t:R+"Une sourate",d:"Réciter une sourate ou quelques versets, par exemple Al-Ikhlas. On ne le fait que dans les deux premières rak'a.",k:"ikhlas",link:["#/s/112","Sourate Al-Ikhlas"]});
     st.push({fig:"ruku",t:R+"L'inclinaison (rukû')",d:"Dire « Allahu akbar » et s'incliner, les mains sur les genoux, le dos droit et à plat.",k:"ruku"});
     st.push({fig:"debout",t:R+"Le redressement",d:"Se redresser jusqu'à être debout et immobile.",k:"itidal"});
     st.push({fig:"sujud",t:R+"La prosternation (sujûd)",d:"Dire « Allahu akbar » et se prosterner sur 7 parties du corps : le front avec le nez, les deux mains, les deux genoux et les orteils des deux pieds.",k:"sujud"});
@@ -965,7 +1041,7 @@ function viewFormules(app){
   ${FORMULES.slice(1).map(([k,t,w])=>`<div class="card pad" style="margin-top:12px"><h2 style="margin:0">${esc(t)}</h2>${w?`<div class="muted" style="font-size:13px">${esc(w)}</div>`:""}${dkBox(k)}</div>`).join("")}`;
   $("#fHide").onclick=()=>{mode=1-mode;draw()};
   app.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{b.nextElementSibling.hidden=false;b.remove()});
-  $("#fTash").onclick=()=>{P.learn=Object.assign(P.learn||{},{tash:1});saveP();toast("Masha Allah ✓");draw()};};
+  $("#fTash").onclick=()=>{P.learn=Object.assign(P.learn||{},{tash:1});saveP();toast("Masha Allah");draw()};};
   draw();
 }
 function dkBox(k){const x=DK[k];if(!x)return "";return `<div class="dk"><div class="ar">${esc(x.ar)}</div><div class="tr">${esc(x.tr)}</div><div class="fr">${esc(x.fr)}</div>${x.rep?`<span class="badge">× ${x.rep}</span>`:""}</div>`}
@@ -974,9 +1050,9 @@ function viewLearn(app){
   if(sub==="formules")return viewFormules(app);
   if(!sub){app.innerHTML=`<h1>Apprendre la prière</h1><p class="muted">Étape par étape, avec les formules en arabe, en phonétique et en français.</p>
     <div class="list" style="margin-top:14px">
-     <a class="card cta" href="#/apprendre/formules"><span class="ic">📜</span><div><strong>Le tachahhoud et les formules${L.tash?" ✓":""}</strong><small>Tout ce qu'on dit dans la prière, à apprendre par cœur</small></div></a>
-     <a class="card cta" href="#/apprendre/wudu"><span class="ic">💧</span><div><strong>Les ablutions (woudou)${L.wudu?" ✓":""}</strong><small>${WUDU.length} étapes, à faire avant la prière</small></div></a>
-     ${SALATS.map(([k,n,nb,v])=>`<a class="card cta" href="#/apprendre/priere/${k}"><span class="ic">🕌</span><div><strong>Prière du ${n}${L[k]?" ✓":""}</strong><small>${nb} rak'a · récitation ${v}</small></div></a>`).join("")}
+     <a class="card cta" href="#/apprendre/formules"><span class="ic">${I("scroll")}</span><div><strong>Le tachahhoud et les formules${L.tash?" ✓":""}</strong><small>Tout ce qu'on dit dans la prière, à apprendre par cœur</small></div></a>
+     <a class="card cta" href="#/apprendre/wudu"><span class="ic">${I("drop")}</span><div><strong>Les ablutions (woudou)${L.wudu?" ✓":""}</strong><small>${WUDU.length} étapes, à faire avant la prière</small></div></a>
+     ${SALATS.map(([k,n,nb,v])=>`<a class="card cta" href="#/apprendre/priere/${k}"><span class="ic">${I("mosque")}</span><div><strong>Prière du ${n}${L[k]?" ✓":""}</strong><small>${nb} rak'a · récitation ${v}</small></div></a>`).join("")}
     </div>
     <div class="card pad" style="margin-top:12px"><h2>Les 5 prières</h2><table class="rk"><tr><th>Prière</th><th>Rak'a</th><th>Moment</th></tr>
      <tr><td>Fajr</td><td>2</td><td>De l'aube au lever du soleil</td></tr><tr><td>Dhohr</td><td>4</td><td>Après le zénith</td></tr><tr><td>Asr</td><td>4</td><td>Après-midi</td></tr><tr><td>Maghrib</td><td>3</td><td>Au coucher du soleil</td></tr><tr><td>Icha</td><td>4</td><td>À la nuit</td></tr></table>
@@ -990,19 +1066,19 @@ function viewLearn(app){
     app.innerHTML=`<h1>${esc(title)}</h1><div class="muted">Étape ${i+1} sur ${steps.length}</div>
     <div class="imm-prog" style="background:var(--surface-2);height:6px;margin:10px 0 0"><i style="width:${(i+1)/steps.length*100}%;background:var(--accent)"></i></div>
     <div class="card pad lstep fade">
-      <div class="lvis">${x.fig?figSVG(x.fig):`<span class="lic">${x.ic}</span>`}</div>
+      <div class="lvis">${x.fig?figSVG(x.fig):`<span class="lnum">${i+1}</span>`}</div>
       <h2>${esc(x.t)}${x.rep&&!x.k?` <span class="badge">× ${x.rep}</span>`:""}${x.f?' <span class="badge gold">obligatoire</span>':""}</h2>
       <p>${esc(x.d)}</p>${x.k?dkBox(x.k):""}
       ${x.link?`<a class="btn sm" href="${x.link[0]}" style="margin-top:10px">${x.link[1]}</a>`:""}
-      ${x.k==="tashahhud"?`<a class="btn sm" href="#/apprendre/formules" style="margin-top:10px">📜 Apprendre le tachahhoud</a>`:""}
+      ${x.k==="tashahhud"?`<a class="btn sm" href="#/apprendre/formules" style="margin-top:10px">Apprendre le tachahhoud</a>`:""}
       ${x.k==="fatiha"?`<button class="btn sm" id="lFat" style="margin-top:10px;margin-left:6px">${ICON_PLAY} Écouter</button>`:""}
     </div>
     <div class="toolbar" style="justify-content:space-between;margin-top:12px"><button class="btn" id="lPrev" ${i?"":"disabled"}>‹ Précédent</button>
      <button class="btn primary" id="lNext">${last?"✓ Terminé":"Suivant ›"}</button></div>
-    ${sub==="wudu"&&last?`<div class="card pad" style="margin-top:12px"><h2>Ce qui annule les ablutions</h2><p style="margin:6px 0 0">Aller aux toilettes (urine, selles), les gaz, un sommeil profond, la perte de connaissance. Après un rapport intime, les menstrues ou les lochies, il faut faire le grand lavage (ghousl).</p><a class="btn sm" href="#/s/5/lire/6" style="margin-top:10px">📖 Le verset des ablutions (5:6)</a></div>`:""}
+    ${sub==="wudu"&&last?`<div class="card pad" style="margin-top:12px"><h2>Ce qui annule les ablutions</h2><p style="margin:6px 0 0">Aller aux toilettes (urine, selles), les gaz, un sommeil profond, la perte de connaissance. Après un rapport intime, les menstrues ou les lochies, il faut faire le grand lavage (ghousl).</p><a class="btn sm" href="#/s/5/lire/6" style="margin-top:10px">Le verset des ablutions (5:6)</a></div>`:""}
     <details class="card pad" style="margin-top:12px"><summary style="font-weight:600;cursor:pointer">Toutes les étapes</summary><ol class="lsum">${steps.map((s,j)=>`<li><a href="javascript:void 0" data-lj="${j}" class="${j===i?"on":""}">${esc(s.t)}</a></li>`).join("")}</ol></details>`;
     $("#lPrev").onclick=()=>{if(i){i--;draw();scrollTo(0,0)}};
-    $("#lNext").onclick=()=>{if(!last){i++;draw();scrollTo(0,0)}else{P.learn=Object.assign(P.learn||{},{[key]:1});saveP();toast("Masha Allah, bravo ! ✓");location.hash="#/apprendre"}};
+    $("#lNext").onclick=()=>{if(!last){i++;draw();scrollTo(0,0)}else{P.learn=Object.assign(P.learn||{},{[key]:1});saveP();toast("Masha Allah, bravo");location.hash="#/apprendre"}};
     const lf=$("#lFat");if(lf)lf.onclick=()=>loadSurah(1).then(d=>playAyahs(1,d,1)).catch(()=>toast("Audio indisponible"));
     app.querySelectorAll("[data-lj]").forEach(a=>a.onclick=()=>{i=+a.dataset.lj;draw();scrollTo(0,0)});};
   draw();
@@ -1017,26 +1093,26 @@ function khatmPart(k,days){const a=juzPos(k*30/days),b=juzPos((k+1)*30/days)-1;r
 const posTxt=p=>`${SURAHS[p.s-1].name} ${p.a}`;
 function khatmState(){const K=P.khatm;if(!K)return null;const done=new Set(K.done||[]);let next=0;while(next<K.days&&done.has(next))next++;
   const day=Math.min(K.days-1,Math.max(0,daysBetween(K.start,today())));return{K,done,next,day,late:Math.max(0,day-next),fin:next>=K.days}}
-function homeKhatm(){const st=khatmState();if(!st)return "";if(st.fin)return `<a class="card cta" href="#/khatm" style="margin-top:12px"><span class="ic">🏆</span><div><strong>Khatm terminé, Masha Allah !</strong><small>Commence un nouveau plan de lecture</small></div></a>`;
+function homeKhatm(){const st=khatmState();if(!st)return "";if(st.fin)return `<a class="card cta" href="#/khatm" style="margin-top:12px"><span class="ic">${I("check")}</span><div><strong>Khatm terminé, Masha Allah !</strong><small>Commence un nouveau plan de lecture</small></div></a>`;
   const pt=khatmPart(st.next,st.K.days);
-  return `<a class="card cta" href="#/khatm" style="margin-top:12px"><span class="ic">📖</span><div><strong>Khatm · jour ${st.next+1}/${st.K.days}</strong><small>${esc(posTxt(pt.from))} → ${esc(posTxt(pt.to))}${st.late?` · ${st.late} j de retard`:""}</small></div></a>`}
+  return `<a class="card cta" href="#/khatm" style="margin-top:12px"><span class="ic">${I("book")}</span><div><strong>Khatm · jour ${st.next+1}/${st.K.days}</strong><small>${esc(posTxt(pt.from))} → ${esc(posTxt(pt.to))}${st.late?` · ${st.late} j de retard`:""}</small></div></a>`}
 function viewKhatm(app){
   const st=khatmState();
   if(!st){app.innerHTML=`<h1>Plan de lecture</h1><p class="muted">Lis tout le Coran (khatm) en un nombre de jours choisi. Chaque jour, l'app te donne ta portion.</p>
-    <div class="list" style="margin-top:14px">${[[30,"30 jours","1 juz par jour, idéal pour le Ramadan"],[60,"60 jours","Un demi-juz par jour"],[15,"15 jours","2 juz par jour"],[7,"7 jours","Environ 4 juz par jour"],[90,"3 mois","Tranquillement, 1/3 de juz par jour"],[365,"1 an","Quelques pages chaque jour"]].map(([d,l,t])=>`<button class="card cta" data-kd="${d}" style="text-align:left;width:100%"><span class="ic">📖</span><div><strong>${l}</strong><small>${t} · ${d<=30?(30/d).toFixed(d===7?1:0).replace(".",",")+" juz":"≈ "+(30*20/d).toFixed(0)+" pages"}/jour</small></div></button>`).join("")}</div>`;
+    <div class="list" style="margin-top:14px">${[[30,"30 jours","1 juz par jour, idéal pour le Ramadan"],[60,"60 jours","Un demi-juz par jour"],[15,"15 jours","2 juz par jour"],[7,"7 jours","Environ 4 juz par jour"],[90,"3 mois","Tranquillement, 1/3 de juz par jour"],[365,"1 an","Quelques pages chaque jour"]].map(([d,l,t])=>`<button class="card cta" data-kd="${d}" style="text-align:left;width:100%"><span class="ic">${I("book")}</span><div><strong>${l}</strong><small>${t} · ${d<=30?(30/d).toFixed(d===7?1:0).replace(".",",")+" juz":"≈ "+(30*20/d).toFixed(0)+" pages"}/jour</small></div></button>`).join("")}</div>`;
     app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{P.khatm={start:today(),days:+b.dataset.kd,done:[]};saveP();toast("Plan commencé, bismillah !");viewKhatm(app)});return}
   const {K,done,next,late,fin}=st,pct=Math.round(done.size/K.days*100);const pt=fin?null:khatmPart(next,K.days);
   app.innerHTML=`<h1>Plan de lecture</h1><div class="muted">Khatm en ${K.days} jours · commencé le ${new Date(K.start+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div>
   <div class="card ptnext" style="margin-top:14px"><small>${fin?"Masha Allah":"Portion du jour "+(next+1)+" / "+K.days}</small>
-   <div class="big" style="font-size:22px">${fin?"Khatm terminé 🏆":esc(posTxt(pt.from))+" → "+esc(posTxt(pt.to))}</div>
+   <div class="big" style="font-size:22px">${fin?"Khatm terminé":esc(posTxt(pt.from))+" → "+esc(posTxt(pt.to))}</div>
    <div class="cd">${fin?"Qu'Allah l'accepte de toi":`${pt.n} versets${late?` · ${late} jour${late>1?"s":""} de retard`:" · tu es à jour"}`}</div></div>
-  ${fin?"":`<div class="toolbar" style="margin-top:12px"><a class="btn primary" href="#/coran/${pt.from.s}/${pt.from.a}">📖 Lire ma portion</a><button class="btn" id="kDone">✓ C'est lu</button></div>`}
+  ${fin?"":`<div class="toolbar" style="margin-top:12px"><a class="btn primary" href="#/coran/${pt.from.s}/${pt.from.a}">Lire ma portion</a><button class="btn" id="kDone">✓ C'est lu</button></div>`}
   <div class="card pad" style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-weight:600"><span>Progression</span><span>${pct} %</span></div>
    <div class="imm-prog" style="background:var(--surface-2);height:8px;margin:8px 0 12px"><i style="width:${pct}%;background:var(--accent)"></i></div>
    <div class="kgrid">${Array.from({length:K.days},(_,i)=>`<button class="kd ${done.has(i)?"on":""} ${i===next&&!fin?"cur":""}" data-ki="${i}" title="Jour ${i+1}">${i+1}</button>`).join("")}</div>
    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Touche un jour pour le cocher ou le décocher.</p></div>
   <button class="btn" id="kStop" style="margin-top:12px">${fin?"Nouveau plan":"Arrêter ce plan"}</button>`;
-  const kd=$("#kDone");if(kd)kd.onclick=()=>{K.done=[...new Set([...(K.done||[]),next])];saveP();toast("Barak Allahou fik ✓");viewKhatm(app)};
+  const kd=$("#kDone");if(kd)kd.onclick=()=>{K.done=[...new Set([...(K.done||[]),next])];saveP();toast("Barak Allahou fik");viewKhatm(app)};
   app.querySelectorAll("[data-ki]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ki;const s2=new Set(K.done||[]);s2.has(i)?s2.delete(i):s2.add(i);K.done=[...s2];saveP();viewKhatm(app)});
   $("#kStop").onclick=()=>{if(fin||confirm("Arrêter ce plan de lecture ?")){delete P.khatm;saveP();viewKhatm(app)}};
 }
@@ -1121,8 +1197,8 @@ function upcomingFetes(){
 function ramadanInfo(){const h=hijriOf(new Date());return h&&h.m===9?h.d:0}
 const fmtDays=n=>n===0?"aujourd'hui":n===1?"demain":`dans ${n} jours`;
 function homeFete(){const el=$("#homeFete");if(!el)return;const rd=ramadanInfo();const nx=upcomingFetes()[0];
-  if(rd){el.innerHTML=`<a class="card cta fete" href="#/fetes" style="margin-top:12px"><span class="ic">🌙</span><div><strong>Ramadan Moubarak · jour ${rd}</strong><small>Horaires de l'iftar et du sahour dans l'onglet Prière</small></div></a>`;return}
-  if(nx&&nx.days<=60)el.innerHTML=`<a class="card cta fete" href="#/fetes" style="margin-top:12px"><span class="ic">🌙</span><div><strong>${esc(nx.f[2])} ${fmtDays(nx.days)}</strong><small>${esc(nx.date.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))} · ${nx.f[1]} ${esc(HIJRI_FR[nx.f[0]-1])} ${nx.hy}</small></div></a>`}
+  if(rd){el.innerHTML=`<a class="card cta fete" href="#/fetes" style="margin-top:12px"><span class="ic">${I("moon")}</span><div><strong>Ramadan Moubarak · jour ${rd}</strong><small>Horaires de l'iftar et du sahour dans l'onglet Prière</small></div></a>`;return}
+  if(nx&&nx.days<=60)el.innerHTML=`<a class="card cta fete" href="#/fetes" style="margin-top:12px"><span class="ic">${I("moon")}</span><div><strong>${esc(nx.f[2])} ${fmtDays(nx.days)}</strong><small>${esc(nx.date.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))} · ${nx.f[1]} ${esc(HIJRI_FR[nx.f[0]-1])} ${nx.hy}</small></div></a>`}
 function viewFetes(app){
   const list=upcomingFetes(),rd=ramadanInfo(),h=hijriOf(new Date());
   app.innerHTML=`<h1>Fêtes et dates</h1><div class="muted">${h?`Aujourd'hui : ${h.d} ${HIJRI_FR[h.m-1]} ${h.y}`:""}</div>
@@ -1143,7 +1219,7 @@ function viewFav(app){
   <div class="list" style="margin-top:14px">${list.length?list.map(([k,v])=>{const[n,a]=k.split(":").map(Number);return `<div class="card ayah"><a href="#/s/${n}/lire/${a}" style="text-decoration:none;color:inherit;display:block">
     <div class="ref muted" style="font-size:13px;font-weight:600">${esc(SURAHS[n-1].name)} · verset ${a}</div>
     <div class="ar" style="font-size:24px">${esc(v.ar)}${words(v.ar).length>=10?" …":""}</div>${v.fr?`<div class="fr" style="font-size:14px">${esc(v.fr)}${v.fr.length>=140?"…":""}</div>`:""}</a>
-    <div class="acts"><a class="btn sm" href="#/s/${n}/memo/${a}">Mémoriser</a><span class="sp"></span><button class="btn sm" data-unfav="${k}">Retirer</button></div></div>`}).join(""):`<div class="card empty"><div style="font-size:40px">⭐</div><h2>Aucun favori</h2><p class="muted">Dans une sourate (vue avec traduction), touche ☆ sous un verset pour le garder ici.</p><a class="btn primary" href="#/sourates">Choisir une sourate</a></div>`}</div>`;
+    <div class="acts"><a class="btn sm" href="#/s/${n}/memo/${a}">Mémoriser</a><span class="sp"></span><button class="btn sm" data-unfav="${k}">Retirer</button></div></div>`}).join(""):`<div class="card empty"><div class="emptyic">${I("star")}</div><h2>Aucun favori</h2><p class="muted">Dans une sourate (vue avec traduction), touche ☆ sous un verset pour le garder ici.</p><a class="btn primary" href="#/sourates">Choisir une sourate</a></div>`}</div>`;
   app.querySelectorAll("[data-unfav]").forEach(b=>b.onclick=()=>{delete P.fav[b.dataset.unfav];saveP();viewFav(app)});
 }
 
@@ -1162,7 +1238,7 @@ function viewTasbih(app){
     </div>
     <p class="note">Après la prière : 33 × Subhân Allah, 33 × Al-hamdu lillah, 33 × Allahu akbar. Avec l'objectif 33, l'app passe toute seule au dhikr suivant.</p>`;
     $("#tbTap").onclick=()=>{tb.c++;P.tasbih=(P.tasbih||0)+1;saveP();$("#tbC").textContent=tb.c;
-      if(g&&tb.c>=g){if(navigator.vibrate)navigator.vibrate([80,60,80]);if(g===33&&tb.i<2){tb.i++;tb.c=0;toast("✓ Suivant : "+DHIKR[tb.i][1]);draw()}else{toast("✓ Objectif atteint");tb.c=0;setTimeout(draw,600)}}
+      if(g&&tb.c>=g){if(navigator.vibrate)navigator.vibrate([80,60,80]);if(g===33&&tb.i<2){tb.i++;tb.c=0;toast("Suivant : "+DHIKR[tb.i][1]);draw()}else{toast("Objectif atteint");tb.c=0;setTimeout(draw,600)}}
       else if(navigator.vibrate)navigator.vibrate(12)};
     app.querySelectorAll("[data-dk]").forEach(b=>b.onclick=()=>{tb.i=+b.dataset.dk;tb.c=0;draw()});
     $("#tbG").onchange=e=>{S.tbGoal=+e.target.value;saveS();tb.c=0;draw()};
@@ -1236,6 +1312,7 @@ const ADHAN_URLS=[1,2,3,4,5,6].map(i=>`https://www.islamcan.com/audio/adhan/azan
 const ADHAN_PRAYERS=PRAYERS.filter(p=>p[0]!=="Sunrise");
 if(!S.adhan||!S.adhan.p)S.adhan=JSON.parse(JSON.stringify(DEF_SETTINGS.adhan));
 if(S.adhan.keep===undefined)S.adhan.keep=1;
+if(!S.design2){S.design2=1;S.palette="dore";try{saveS()}catch(e){}}
 if(!S.photoSet){S.photoSet=1;S.scene="photo";S.heroScene=true;try{saveS()}catch(e){}}
 const adhanEl=new Audio();adhanEl.preload="none";
 let adTry=0,adTries=0;
@@ -1272,7 +1349,7 @@ function stopKeep(){if(adhanEl.dataset.keep==="1"){adhanEl.pause();adhanEl.loop=
 async function keepMeta(){if(!("mediaSession" in navigator)||!isKeeping())return;let t="";try{const nx=nextPrayer(await ptDays(2));if(nx)t=`Prochaine : ${nx.f} à ${nx.t}`}catch(e){}
   try{navigator.mediaSession.metadata=new MediaMetadata({title:"Adhan en veille",artist:t||"Iqra",album:S.pt?S.pt.label:"",artwork:[{src:"icon-photo-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
 function renderKeep(){const el=$("#adKeepSt");if(!el)return;const on=isKeeping()||(!audio.paused&&S.adhan.on&&S.adhan.keep);
-  el.className="keepst "+(on?"ok":"");el.innerHTML=on?"🟢 Veille active : l'adhan sonnera même écran verrouillé":(S.adhan.on&&S.adhan.keep?"⚪ Veille en pause : touche l'écran pour la relancer":"")}
+  el.className="keepst "+(on?"ok":"");el.innerHTML=on?"<i class=\"ldot on\"></i>Veille active : l'adhan sonnera même écran verrouillé":(S.adhan.on&&S.adhan.keep?"<i class=\"ldot\"></i>Veille en pause : touche l'écran pour la relancer":"")}
 // Pendant la veille (ou la récitation), le lecteur reste actif en arrière-plan : on vérifie l'heure à chaque tic.
 function bgTick(){const t=Date.now();if(t-lastBgCheck<10000)return;lastBgCheck=t;checkAdhan()}
 adhanEl.addEventListener("timeupdate",()=>{if(adhanEl.dataset.keep==="1")bgTick()});
@@ -1297,7 +1374,7 @@ async function checkAdhan(){
 setInterval(()=>{renderKeep();checkAdhan()},15000);setTimeout(keepAwake,1200);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAdhan()});
 function adhanCard(){const A=S.adhan;return `<div class="card pad settings" style="margin-top:12px"><h2>Appel à la prière</h2>
   <label><span>Jouer l'adhan à l'heure de chaque prière</span><input class="switch" type="checkbox" id="adOn" ${A.on?"checked":""}></label>
-  <label><span>Voix</span><span style="display:flex;gap:6px"><select id="adV">${ADHAN_URLS.map((_,i)=>`<option value="${i+1}" ${A.voice===i+1?"selected":""}>Adhan ${i+1}</option>`).join("")}</select><button class="btn sm" id="adTest">▶ Écouter</button></span></label>
+  <label><span>Voix</span><span style="display:flex;gap:6px"><select id="adV">${ADHAN_URLS.map((_,i)=>`<option value="${i+1}" ${A.voice===i+1?"selected":""}>Adhan ${i+1}</option>`).join("")}</select><button class="btn sm" id="adTest">${ICON_PLAY} Écouter</button></span></label>
   <div class="adp">${ADHAN_PRAYERS.map(([k,f])=>`<button class="chip ${A.p[k]?"on":""}" data-adp="${k}">${f}</button>`).join("")}</div>
   <label><span>Veille de l'adhan<small class="muted" style="display:block;font-size:12px;font-weight:400">Sonne aussi écran verrouillé et app en arrière-plan</small></span><input class="switch" type="checkbox" id="adKeep" ${A.keep?"checked":""}></label>
   <div id="adKeepSt" class="keepst"></div>
@@ -1305,7 +1382,7 @@ function adhanCard(){const A=S.adhan;return `<div class="card pad settings" styl
   <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
     <strong>Rappels même app fermée</strong>
     <p class="muted" style="font-size:12.5px;margin:4px 0 10px">Ajoute les horaires des 30 prochains jours à l'agenda de ton téléphone : il t'alertera à chaque prière choisie ci-dessus (sonnerie de rappel, pas l'adhan). Pense à le refaire chaque mois.</p>
-    <button class="btn primary" id="adIcs">📅 Ajouter à mon calendrier</button>
+    <button class="btn primary" id="adIcs">Ajouter à mon calendrier</button>
   </div></div>`}
 // Fichier calendrier (.ics) avec une alerte à l'heure de chaque prière
 async function exportIcs(){
@@ -1321,7 +1398,7 @@ async function exportIcs(){
     for(const d of days)for(const [k,f,,ar] of sel){
       const [h,m]=d.t[k].split(":").map(Number);const st=new Date(d.iso+"T00:00:00");st.setHours(h,m,0,0);const en=new Date(st.getTime()+15*60000);
       L.push("BEGIN:VEVENT",`UID:${d.iso}-${k}-${loc.replace(/[^A-Za-z0-9.,-]/g,"")}@coran-app`,`DTSTAMP:${stamp}`,`DTSTART:${z(st)}`,`DTEND:${z(en)}`,
-        `SUMMARY:🕌 ${f} ${ar}`,`DESCRIPTION:Heure de la prière ${f} · ${place}`,"TRANSP:TRANSPARENT",
+        `SUMMARY:${f} ${ar}`,`DESCRIPTION:Heure de la prière ${f} · ${place}`,"TRANSP:TRANSPARENT",
         "BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:C'est l'heure de ${f}`,"TRIGGER:PT0M","END:VALARM",
         "BEGIN:VALARM","ACTION:AUDIO","TRIGGER:PT0M","END:VALARM","END:VEVENT");
     }
@@ -1335,7 +1412,7 @@ async function exportIcs(){
     const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
     toast(`${days.length*sel.length} rappels prêts : ouvre le fichier pour les ajouter`);
   }catch(e){toast("Impossible de préparer le calendrier : "+(e.message||e))}
-  finally{if(btn){btn.disabled=false;btn.textContent="📅 Ajouter à mon calendrier"}}
+  finally{if(btn){btn.disabled=false;btn.textContent="Ajouter à mon calendrier"}}
 }
 function bindAdhan(){
   $("#adOn").onchange=e=>{S.adhan.on=e.target.checked;saveS();if(!S.adhan.on)stopKeep();if(S.adhan.on){unlockAdhan();toast("Adhan activé");if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{})}};
@@ -1346,7 +1423,7 @@ function bindAdhan(){
   $("#adTest").onclick=()=>{if($("#adBar").classList.contains("on"))return adhanStop();adhanPlay("",true)};
   document.querySelectorAll("[data-adp]").forEach(b=>b.onclick=()=>{const k=b.dataset.adp;S.adhan.p[k]=S.adhan.p[k]?0:1;saveS();b.classList.toggle("on",!!S.adhan.p[k])});
 }
-const QIBLA_CARD=`<a class="card cta" href="#/qibla" style="margin-top:12px"><span class="ic">🕋</span><div><strong>Direction de la Qibla</strong><small>Boussole vers la Kaaba</small></div></a>`;
+const QIBLA_CARD=`<a class="card cta" href="#/qibla" style="margin-top:12px"><span class="ic">${I("kaaba")}</span><div><strong>Direction de la Qibla</strong><small>Boussole vers la Kaaba</small></div></a>`;
 /* Recherche de position robuste : rapide d'abord (wifi/antennes), puis GPS si besoin, avec un délai de secours */
 function locate(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej({code:0});let done=false;
   const ok=p=>{if(done)return;done=true;clearTimeout(wd);res(p)},ko=e=>{if(done)return;done=true;clearTimeout(wd);rej(e||{code:2})};
@@ -1355,7 +1432,7 @@ function locate(){return new Promise((res,rej)=>{if(!navigator.geolocation)retur
     navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:true,timeout:25000,maximumAge:0})},{enableHighAccuracy:false,timeout:10000,maximumAge:15*60000})})}
 function locErr(e){if(!e||e.code===0)return "La localisation n'est pas disponible sur cet appareil : entre ta ville.";
   if(e.code===1)return "DENIED";return "Position introuvable pour le moment (pas de signal GPS). Réessaie dehors ou près d'une fenêtre, ou entre ta ville."}
-const LOC_HELP=`<div class="card pad lochelp" style="margin-top:12px"><h2>📍 Autoriser la localisation</h2>
+const LOC_HELP=`<div class="card pad lochelp" style="margin-top:12px"><h2>Autoriser la localisation</h2>
   <p style="margin:6px 0 4px"><b>Sur iPhone :</b></p><ol style="margin:0;padding-left:20px;line-height:1.7"><li>Réglages › Confidentialité et sécurité › <b>Service de localisation</b> : activé</li><li>Dans la même liste : <b>Sites web Safari</b> › « Lorsque l'app est active » et <b>Position exacte</b> activée</li><li>Dans Safari, sur la page de l'app : bouton <b>aA</b> › Réglages du site web › Localisation › <b>Autoriser</b></li></ol>
   <p style="margin:8px 0 4px"><b>Sur Android :</b> Paramètres › Applications › Chrome › Autorisations › <b>Position</b> › Autoriser.</p>
   <p class="muted" style="font-size:12.5px;margin:6px 0 0">Puis reviens ici et touche à nouveau « Utiliser ma position ». Tu peux aussi simplement entrer ta ville.</p></div>`;
@@ -1365,11 +1442,11 @@ function setGeo(lat,lng){const same=S.pt&&S.pt.mode==="geo"&&kmBetween(S.pt.lat,
   S.pt={mode:"geo",lat,lng,label:same&&S.pt.label?S.pt.label:"Ma position"};S.qibla={lat,lng};saveS();
   placeName(lat,lng).then(n=>{if(n&&S.pt&&S.pt.mode==="geo"&&S.pt.lat===lat){S.pt.label=n;saveS();if(["home","priere"].includes(route().v))render()}})}
 let ptTimer=null;
-function locForm(){return `<div class="loc"><button class="btn primary" id="ptGeo">📍 Utiliser ma position</button></div>
+function locForm(){return `<div class="loc"><button class="btn primary" id="ptGeo">Utiliser ma position</button></div>
   <div class="loc"><input id="ptCity" placeholder="Ville (ex. Paris)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.city:"")}"><input id="ptCountry" placeholder="Pays (ex. France)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.country:"")}"><button class="btn" id="ptCityBtn">Valider</button></div>`}
 function bindLoc(app){
   $("#ptGeo").onclick=()=>{const b=$("#ptGeo");b.disabled=true;b.innerHTML='<span class="spin"></span> Recherche de ta position…';const h=app.querySelector(".lochelp");if(h)h.remove();
-    locate().then(p=>{S.autoLoc=true;setGeo(p.coords.latitude,p.coords.longitude);toast("📍 Position trouvée");render()},e=>{b.disabled=false;b.innerHTML="📍 Utiliser ma position";const m=locErr(e);
+    locate().then(p=>{S.autoLoc=true;setGeo(p.coords.latitude,p.coords.longitude);toast("Position trouvée");render()},e=>{b.disabled=false;b.innerHTML="Utiliser ma position";const m=locErr(e);
       if(m==="DENIED"){b.closest(".card").insertAdjacentHTML("afterend",LOC_HELP);toast("La localisation est bloquée : voir ci-dessous")}else toast(m)})};
   $("#ptCityBtn").onclick=()=>{const c=$("#ptCity").value.trim(),k=$("#ptCountry").value.trim();if(!c||!k){toast("Entre la ville et le pays");return}S.pt={mode:"city",city:c,country:k,label:c};S.autoLoc=false;saveS();render()};
 }
@@ -1387,18 +1464,18 @@ async function viewPrayer(app,id){
     const dateFr=now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     app.innerHTML=`<h1>Horaires de prière</h1>
     <div class="muted">${esc(dateFr.charAt(0).toUpperCase()+dateFr.slice(1))}${hj?` · ${hj.d} ${HIJRI_FR[hj.m-1]} ${esc(hj.y)}`:""}</div>
-    <div class="muted" style="font-size:13px">📍 ${esc(S.pt.label)}${d0.tz?` · ${esc(d0.tz)}`:""}</div>
-    ${ramadanInfo()?`<div class="card cta fete" style="margin-top:14px"><span class="ic">🌙</span><div><strong>Ramadan · jour ${ramadanInfo()}</strong><small>Sahour jusqu'à ${d0.t.Fajr} · Iftar à ${d0.t.Maghrib}</small></div></div>`:""}
+    <div class="muted" style="font-size:13px;display:flex;align-items:center;gap:4px">${I("pin","sm")} ${esc(S.pt.label)}${d0.tz?` · ${esc(d0.tz)}`:""}</div>
+    ${ramadanInfo()?`<div class="card cta fete" style="margin-top:14px"><span class="ic">${I("moon")}</span><div><strong>Ramadan · jour ${ramadanInfo()}</strong><small>Sahour jusqu'à ${d0.t.Fajr} · Iftar à ${d0.t.Maghrib}</small></div></div>`:""}
     ${nx?`<div class="card ptnext" style="margin-top:14px"><small>Prochaine prière</small><div class="big">${nx.name} · ${nx.at}</div><div class="cd">dans ${fmtCd(nx.mins)}${nx.today?"":" (demain)"}</div></div>`:'<div style="height:14px"></div>'}
     <div class="card" style="overflow:hidden;margin-bottom:12px">${PRAYERS.map(([k,f,sub,ar])=>{const m=toMin(d0.t[k]);const cls=nx&&nx.today&&nx.k===k?"next":(m<=cur?"past":"");return `<div class="ptrow ${cls}"><span class="nm">${f}${sub?`<small>${sub}</small>`:""}</span><span class="ar2">${ar}</span><span class="tm">${d0.t[k]}</span></div>`}).join("")}</div>
     ${days.length>1?`<div class="card" style="overflow-x:auto;margin-bottom:12px"><table class="ptweek"><tr><th>Jour</th>${PRAYERS.map(p=>`<th>${p[0]==="Sunrise"?"Chour.":p[1]}</th>`).join("")}</tr>${days.map((x,i)=>`<tr class="${i===0?"today":""}"><td>${new Date(x.iso+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})}</td>${PRAYERS.map(([k])=>`<td>${x.t[k]}</td>`).join("")}</tr>`).join("")}</table></div>`:""}
     ${adhanCard()}
-    ${QIBLA_CARD}<a class="card cta" href="#/apprendre" style="margin-top:12px"><span class="ic">🧎</span><div><strong>Apprendre la prière</strong><small>Ablutions et prière, étape par étape</small></div></a>
+    ${QIBLA_CARD}<a class="card cta" href="#/apprendre" style="margin-top:12px"><span class="ic">${I("mihrab")}</span><div><strong>Apprendre la prière</strong><small>Ablutions et prière, étape par étape</small></div></a>
     <div class="card pad settings">
       <label>Méthode de calcul<select id="ptM">${PT_METHODS.map(([v,l])=>`<option value="${v}" ${S.ptMethod===v?"selected":""}>${l}</option>`).join("")}</select></label>
       <label>Asr<select id="ptS"><option value="0" ${S.ptSchool===0?"selected":""}>Standard (Chafi'i, Maliki, Hanbali)</option><option value="1" ${S.ptSchool===1?"selected":""}>Hanafi</option></select></label>
       <label><span>Localisation automatique<br><small class="muted">Utilise la position du téléphone, mise à jour à chaque ouverture</small></span><input class="switch" type="checkbox" id="ptAuto" ${S.autoLoc?"checked":""}></label>
-      <label><span>Lieu : ${esc(S.pt.label)}${S.pt.mode==="geo"?" 📍":""}</span><button class="btn sm" id="ptChange">Changer</button></label>
+      <label><span>Lieu : ${esc(S.pt.label)}</span><button class="btn sm" id="ptChange">Changer</button></label>
     </div>
     <div id="ptLoc"></div>
     <p class="note">Horaires calculés par aladhan.com. Ils peuvent différer de quelques minutes de ceux de ta mosquée : en cas de doute, suis le calendrier de ta mosquée.</p>`;
@@ -1424,8 +1501,8 @@ function autoLocate(force){
     const lat=p.coords.latitude,lng=p.coords.longitude;
     const moved=!S.pt||S.pt.mode!=="geo"||kmBetween(S.pt.lat,S.pt.lng,lat,lng)>3;
     S.qibla={lat,lng};
-    if(S.pt&&S.pt.mode==="city"&&!S.autoLoc){saveS();if(route().v==="qibla")render();if(force)toast("📍 Position mise à jour");return} // ville choisie : on ne touche qu'à la Qibla
-    if(moved){setGeo(lat,lng);const v=route().v;if(["home","priere","qibla"].includes(v))render();if(force)toast("📍 Position mise à jour")}
+    if(S.pt&&S.pt.mode==="city"&&!S.autoLoc){saveS();if(route().v==="qibla")render();if(force)toast("Position mise à jour");return} // ville choisie : on ne touche qu'à la Qibla
+    if(moved){setGeo(lat,lng);const v=route().v;if(["home","priere","qibla"].includes(v))render();if(force)toast("Position mise à jour")}
     else{if(S.pt.label==="Ma position")setGeo(lat,lng);else saveS()}
   },e=>{if(!force)return;const m=locErr(e);if(m==="DENIED"){toast("La localisation est bloquée : autorise-la dans les réglages");const a=$("#app");if(a&&!a.querySelector(".lochelp"))a.insertAdjacentHTML("beforeend",LOC_HELP)}else toast(m)});
 }
@@ -1454,7 +1531,7 @@ function startCompass(cb){
 function viewQibla(app){
   if(!S.qibla)autoLocate(true);
   const L=S.qibla||(S.pt&&S.pt.mode==="geo"?{lat:S.pt.lat,lng:S.pt.lng}:null);
-  if(!L){app.innerHTML=`<h1>Qibla</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 12px">La direction de la Kaaba se calcule à partir de ta position. Elle reste sur cet appareil.</p><button class="btn primary" id="qGeo">📍 Utiliser ma position</button></div>`;
+  if(!L){app.innerHTML=`<h1>Qibla</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 12px">La direction de la Kaaba se calcule à partir de ta position. Elle reste sur cet appareil.</p><button class="btn primary" id="qGeo">Utiliser ma position</button></div>`;
     $("#qGeo").onclick=()=>{if(!navigator.geolocation)return toast("Géolocalisation indisponible");toast("Recherche de ta position…");
       locate().then(p=>{S.qibla={lat:p.coords.latitude,lng:p.coords.longitude};saveS();render()},e=>{const m=locErr(e);if(m==="DENIED"){toast("La localisation est bloquée");if(!app.querySelector(".lochelp"))app.insertAdjacentHTML("beforeend",LOC_HELP)}else toast(m)})};return}
   const b=qiblaBearing(L.lat,L.lng),km=distKm(L.lat,L.lng);
@@ -1466,10 +1543,10 @@ function viewQibla(app){
     <div class="qdial"><div class="qptr" aria-hidden="true"></div>
       <svg viewBox="0 0 200 200" role="img" aria-label="Boussole : la Qibla est à ${Math.round(b)} degrés du nord"><g class="qrot" id="qRot">
         <circle cx="100" cy="100" r="95" fill="var(--surface-2)" stroke="var(--line)" stroke-width="2"/>${ticks}${card("N",0)}${card("E",90)}${card("S",180)}${card("O",270)}
-        <g transform="rotate(${b} 100 100)"><line x1="100" y1="100" x2="100" y2="40" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><text x="100" y="40" text-anchor="middle" font-size="22" dominant-baseline="central">🕋</text></g>
+        <g transform="rotate(${b} 100 100)"><line x1="100" y1="100" x2="100" y2="40" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/><g transform="translate(100 40)"><rect x="-10" y="-10" width="20" height="20" rx="2" fill="#1d1a16"/><path d="M-10 -4H10" stroke="#d8b26a" stroke-width="2.5"/></g></g>
         <circle cx="100" cy="100" r="5" fill="var(--accent)"/></g></svg></div>
     <div id="qMsg" class="muted" style="text-align:center">Pose le téléphone à plat. Sans boussole, oriente le N du cadran vers le nord.</div>
-    <div class="rowbtns"><button class="btn primary" id="qStart">🧭 Activer la boussole</button><button class="btn sm" id="qLoc">📍 Mettre à jour ma position</button></div>
+    <div class="rowbtns"><button class="btn primary" id="qStart">Activer la boussole</button><button class="btn sm" id="qLoc">Mettre à jour ma position</button></div>
   </div>
   <p class="note">Garde le téléphone à plat, loin des objets métalliques et des aimants. Si la direction semble fausse, calibre la boussole en dessinant un 8 avec le téléphone.</p>`;
   $("#qLoc").onclick=()=>{locAt=0;autoLocate(true)};
@@ -1481,12 +1558,12 @@ function viewQibla(app){
       const rot=$("#qRot");if(!rot)return;rot.style.transform=`rotate(${-h}deg)`;
       const diff=Math.abs(((b-h+540)%360)-180);const m=$("#qMsg");
       if(diff<5){m.className="qok";m.textContent="✓ Tu es face à la Qibla";if(!okBuzz&&navigator.vibrate){navigator.vibrate(60)}okBuzz=true}
-      else{okBuzz=false;m.className="muted";m.style.textAlign="center";const left=((b-h+360)%360)>180;m.textContent=`Tourne-toi ${left?"vers la gauche":"vers la droite"} (${Math.round(diff)}°) jusqu'à ce que 🕋 soit en haut`}
+      else{okBuzz=false;m.className="muted";m.style.textAlign="center";const left=((b-h+360)%360)>180;m.textContent=`Tourne-toi ${left?"vers la gauche":"vers la droite"} (${Math.round(diff)}°) jusqu'à ce que la Kaaba soit en haut`}
     }).then(ok=>{if(ok)setTimeout(()=>{if(!got&&$("#qMsg"))$("#qMsg").textContent="Boussole non disponible (ou accès refusé dans les réglages du navigateur) : utilise l'angle indiqué ci-dessus."},2500)})};
 }
 
 let readObs=null;
-const recSelect=()=>`<select class="btn sm recSel" aria-label="Récitateur" style="max-width:100%">${RECITERS.map(([v,l])=>`<option value="${v}" ${S.reciter===v?"selected":""}>🎙 ${l}</option>`).join("")}</select>`;
+const recSelect=()=>`<select class="btn sm recSel" aria-label="Récitateur" style="max-width:100%">${RECITERS.map(([v,l])=>`<option value="${v}" ${S.reciter===v?"selected":""}>${l}</option>`).join("")}</select>`;
 function bindRec(app){app.querySelectorAll(".recSel").forEach(x=>x.onchange=e=>{S.reciter=e.target.value;saveS();if(queue.length)stopAudio();toast("Récitateur : "+reciterName())})}
 // Lecture simple en continu : les sourates s'enchaînent en faisant défiler, comme dans un mushaf.
 let mus=null;
@@ -1559,7 +1636,7 @@ function viewMemo(app,n,d,a){
   $("#mRep").onchange=e=>{S.repeat=+e.target.value;saveS()};
   $("#mPlay").onclick=()=>playQueue([{g:x.g,a:x.a,label:`${s.name} · verset ${a}`}],S.repeat);
   const ch=$("#mChain");if(ch)ch.onclick=()=>{const from=Math.max(1,a-2);playQueue(d.slice(from-1,a).map(y=>({g:y.g,a:y.a,label:`${s.name} · verset ${y.a}`})),1)};
-  $("#mMark").onclick=()=>{if(isMem){unmark(n,a);toast("Retiré des versets mémorisés")}else{markMem(n,a);const t=P.log[today()];toast(t&&t.new===S.goal?"🎉 Objectif du jour atteint !":"Ajouté à tes révisions");if(a<d.length){location.hash=`#/s/${n}/memo/${a+1}`;return}}viewMemo(app,n,d,a)};
+  $("#mMark").onclick=()=>{if(isMem){unmark(n,a);toast("Retiré des versets mémorisés")}else{markMem(n,a);const t=P.log[today()];toast(t&&t.new===S.goal?"Objectif du jour atteint":"Ajouté à tes révisions");if(a<d.length){location.hash=`#/s/${n}/memo/${a+1}`;return}}viewMemo(app,n,d,a)};
 }
 
 let qz=null;
