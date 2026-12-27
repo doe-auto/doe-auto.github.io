@@ -430,6 +430,36 @@ table.rk{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}table
 .hero .scene .cres{right:8%;width:44px;box-shadow:-6px 4px 0 0 #fbe9b7}
 .settings select{max-width:62%;min-width:0;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+
+/* ---------- Douceur : ombres diffuses, coins arrondis, bordures légères ---------- */
+:root{--ink:#2a302d;--muted:#737b77;--line:#ece6da;--surface:#fffefb;--r:22px;
+  --shadow:0 1px 3px rgba(70,55,25,.04),0 10px 30px rgba(70,55,25,.06)}
+:root:not([data-palette]),:root[data-palette="emeraude"]{--bg:#f8f5ef;--surface-2:#f3efe6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e3e8e5;--muted:#97a29d;--line:#26302c;--surface:#1a211e;--shadow:0 1px 3px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.25)}
+ :root:not([data-theme="light"]):not([data-palette]),:root:not([data-theme="light"])[data-palette="emeraude"]{--bg:#121715;--surface-2:#202825}}
+:root[data-theme="dark"]{--ink:#e3e8e5;--muted:#97a29d;--line:#26302c;--shadow:0 1px 3px rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.25)}
+:root[data-theme="dark"]:not([data-palette]),:root[data-theme="dark"][data-palette="emeraude"]{--bg:#121715;--surface:#1a211e;--surface-2:#202825}
+body{line-height:1.6}
+h1{font-weight:600;letter-spacing:-.2px}
+h2{font-weight:600}
+.card{border-radius:var(--r)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent)!important;transition:transform .2s ease,box-shadow .2s ease}
+a.card:active,button.card:active,.btn:active,.tool:active{transform:scale(.97)}
+.hero{border-radius:26px!important}
+.cta{padding:16px 18px!important;gap:16px!important}
+.cta .ic{border-radius:50%!important;width:44px!important;height:44px!important}
+.tool{border-radius:20px!important;border-color:transparent!important}
+.tool span{border-radius:50%!important}
+.stat{border-color:transparent!important}
+.btn{border-radius:14px!important;border-color:color-mix(in srgb,var(--line) 80%,transparent)!important;transition:transform .15s ease,background .2s}
+.btn.primary{box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 25%,transparent)}
+.chip{border-color:color-mix(in srgb,var(--line) 80%,transparent)!important;padding:7px 14px!important}
+.ayah{border-color:transparent!important}
+nav.tabs .wrap{border-radius:28px!important;border-color:color-mix(in srgb,var(--line) 60%,transparent)!important;box-shadow:0 10px 36px rgba(40,30,10,.10)!important}
+header.top{border-bottom-color:transparent!important}
+.list{gap:12px}
+input,select,textarea{border-radius:12px!important}
+.fade{animation-duration:.45s!important}
+@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
 </style>
 </head>
 <body>
