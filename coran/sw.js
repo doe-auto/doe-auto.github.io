@@ -1,7 +1,7 @@
 // Cache hors-ligne : coquille de l'app + textes des sourates + audio déjà écouté
-const SHELL = "coran-shell-v14", DATA = "coran-data-v1";
+const SHELL = "coran-shell-v15", DATA = "coran-data-v1";
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])));
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => {
