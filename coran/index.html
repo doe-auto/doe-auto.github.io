@@ -388,6 +388,8 @@ body.immOn .player,body.immOn nav.tabs{visibility:hidden}
 .scb .scene .stars{transform:scale(.25);transform-origin:0 0}
 .hero .scene .stars{transform:scale(.5);transform-origin:0 0}
 .toast{z-index:60}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 #splash{position:fixed;inset:0;z-index:100;background:#0b0906 url(mosquee.jpg) center 70%/auto 62% no-repeat;display:flex;align-items:flex-start;justify-content:center;transition:opacity .6s;padding-top:calc(16vh + env(safe-area-inset-top,0px))}
 @media (min-aspect-ratio:3/4){#splash{background-size:cover}}
 
@@ -1343,12 +1345,30 @@ function bindAdhan(){
   document.querySelectorAll("[data-adp]").forEach(b=>b.onclick=()=>{const k=b.dataset.adp;S.adhan.p[k]=S.adhan.p[k]?0:1;saveS();b.classList.toggle("on",!!S.adhan.p[k])});
 }
 const QIBLA_CARD=`<a class="card cta" href="#/qibla" style="margin-top:12px"><span class="ic">🕋</span><div><strong>Direction de la Qibla</strong><small>Boussole vers la Kaaba</small></div></a>`;
+/* Recherche de position robuste : rapide d'abord (wifi/antennes), puis GPS si besoin, avec un délai de secours */
+function locate(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej({code:0});let done=false;
+  const ok=p=>{if(done)return;done=true;clearTimeout(wd);res(p)},ko=e=>{if(done)return;done=true;clearTimeout(wd);rej(e||{code:2})};
+  const wd=setTimeout(()=>ko({code:3}),40000); // certains iPhone ne répondent jamais : on abandonne au bout de 40 s
+  navigator.geolocation.getCurrentPosition(ok,e=>{if(e&&e.code===1)return ko(e);
+    navigator.geolocation.getCurrentPosition(ok,ko,{enableHighAccuracy:true,timeout:25000,maximumAge:0})},{enableHighAccuracy:false,timeout:10000,maximumAge:15*60000})})}
+function locErr(e){if(!e||e.code===0)return "La localisation n'est pas disponible sur cet appareil : entre ta ville.";
+  if(e.code===1)return "DENIED";return "Position introuvable pour le moment (pas de signal GPS). Réessaie dehors ou près d'une fenêtre, ou entre ta ville."}
+const LOC_HELP=`<div class="card pad lochelp" style="margin-top:12px"><h2>📍 Autoriser la localisation</h2>
+  <p style="margin:6px 0 4px"><b>Sur iPhone :</b></p><ol style="margin:0;padding-left:20px;line-height:1.7"><li>Réglages › Confidentialité et sécurité › <b>Service de localisation</b> : activé</li><li>Dans la même liste : <b>Sites web Safari</b> › « Lorsque l'app est active » et <b>Position exacte</b> activée</li><li>Dans Safari, sur la page de l'app : bouton <b>aA</b> › Réglages du site web › Localisation › <b>Autoriser</b></li></ol>
+  <p style="margin:8px 0 4px"><b>Sur Android :</b> Paramètres › Applications › Chrome › Autorisations › <b>Position</b> › Autoriser.</p>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">Puis reviens ici et touche à nouveau « Utiliser ma position ». Tu peux aussi simplement entrer ta ville.</p></div>`;
+// Nom de la ville à partir des coordonnées (service gratuit prévu pour les navigateurs) ; sans réponse, on garde « Ma position »
+async function placeName(lat,lng){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=fr`);if(!r.ok)return null;const j=await r.json();return j.city||j.locality||j.principalSubdivision||null}catch(e){return null}}
+function setGeo(lat,lng){const same=S.pt&&S.pt.mode==="geo"&&kmBetween(S.pt.lat,S.pt.lng,lat,lng)<=3;
+  S.pt={mode:"geo",lat,lng,label:same&&S.pt.label?S.pt.label:"Ma position"};S.qibla={lat,lng};saveS();
+  placeName(lat,lng).then(n=>{if(n&&S.pt&&S.pt.mode==="geo"&&S.pt.lat===lat){S.pt.label=n;saveS();if(["home","priere"].includes(route().v))render()}})}
 let ptTimer=null;
 function locForm(){return `<div class="loc"><button class="btn primary" id="ptGeo">📍 Utiliser ma position</button></div>
   <div class="loc"><input id="ptCity" placeholder="Ville (ex. Paris)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.city:"")}"><input id="ptCountry" placeholder="Pays (ex. France)" value="${esc(S.pt&&S.pt.mode==="city"?S.pt.country:"")}"><button class="btn" id="ptCityBtn">Valider</button></div>`}
 function bindLoc(app){
-  $("#ptGeo").onclick=()=>{if(!navigator.geolocation){toast("Géolocalisation indisponible");return}toast("Recherche de ta position…");
-    navigator.geolocation.getCurrentPosition(p=>{S.pt={mode:"geo",lat:p.coords.latitude,lng:p.coords.longitude,label:"Ma position"};S.qibla={lat:p.coords.latitude,lng:p.coords.longitude};S.autoLoc=true;saveS();render()},()=>toast("Position refusée : entre ta ville"),{timeout:15000,maximumAge:3600000})};
+  $("#ptGeo").onclick=()=>{const b=$("#ptGeo");b.disabled=true;b.innerHTML='<span class="spin"></span> Recherche de ta position…';const h=app.querySelector(".lochelp");if(h)h.remove();
+    locate().then(p=>{S.autoLoc=true;setGeo(p.coords.latitude,p.coords.longitude);toast("📍 Position trouvée");render()},e=>{b.disabled=false;b.innerHTML="📍 Utiliser ma position";const m=locErr(e);
+      if(m==="DENIED"){b.closest(".card").insertAdjacentHTML("afterend",LOC_HELP);toast("La localisation est bloquée : voir ci-dessous")}else toast(m)})};
   $("#ptCityBtn").onclick=()=>{const c=$("#ptCity").value.trim(),k=$("#ptCountry").value.trim();if(!c||!k){toast("Entre la ville et le pays");return}S.pt={mode:"city",city:c,country:k,label:c};S.autoLoc=false;saveS();render()};
 }
 async function viewPrayer(app,id){
@@ -1398,14 +1418,14 @@ function autoLocate(force){
   if(!navigator.geolocation||(!S.autoLoc&&!force))return;
   if(!force&&S.pt&&S.pt.mode==="city")return; // l'utilisateur a choisi une ville : on la garde
   if(!force&&Date.now()-locAt<30*60000)return;locAt=Date.now();
-  navigator.geolocation.getCurrentPosition(p=>{
+  locate().then(p=>{
     const lat=p.coords.latitude,lng=p.coords.longitude;
     const moved=!S.pt||S.pt.mode!=="geo"||kmBetween(S.pt.lat,S.pt.lng,lat,lng)>3;
     S.qibla={lat,lng};
     if(S.pt&&S.pt.mode==="city"&&!S.autoLoc){saveS();if(route().v==="qibla")render();if(force)toast("📍 Position mise à jour");return} // ville choisie : on ne touche qu'à la Qibla
-    if(moved){S.pt={mode:"geo",lat,lng,label:"Ma position"};saveS();const v=route().v;if(["home","priere","qibla"].includes(v))render();if(force)toast("📍 Position mise à jour")}
-    else saveS();
-  },e=>{if(force)toast(e&&e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone (Safari › Localisation)":"Position introuvable pour le moment")},{timeout:20000,maximumAge:10*60000});
+    if(moved){setGeo(lat,lng);const v=route().v;if(["home","priere","qibla"].includes(v))render();if(force)toast("📍 Position mise à jour")}
+    else{if(S.pt.label==="Ma position")setGeo(lat,lng);else saveS()}
+  },e=>{if(!force)return;const m=locErr(e);if(m==="DENIED"){toast("La localisation est bloquée : autorise-la dans les réglages");const a=$("#app");if(a&&!a.querySelector(".lochelp"))a.insertAdjacentHTML("beforeend",LOC_HELP)}else toast(m)});
 }
 function kmBetween(a1,o1,a2,o2){const r=x=>x*Math.PI/180,dp=r(a2-a1),dl=r(o2-o1);const h=Math.sin(dp/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoLocate()});
@@ -1434,7 +1454,7 @@ function viewQibla(app){
   const L=S.qibla||(S.pt&&S.pt.mode==="geo"?{lat:S.pt.lat,lng:S.pt.lng}:null);
   if(!L){app.innerHTML=`<h1>Qibla</h1><div class="card pad" style="margin-top:14px"><h2>Où es-tu ?</h2><p class="muted" style="margin:6px 0 12px">La direction de la Kaaba se calcule à partir de ta position. Elle reste sur cet appareil.</p><button class="btn primary" id="qGeo">📍 Utiliser ma position</button></div>`;
     $("#qGeo").onclick=()=>{if(!navigator.geolocation)return toast("Géolocalisation indisponible");toast("Recherche de ta position…");
-      navigator.geolocation.getCurrentPosition(p=>{S.qibla={lat:p.coords.latitude,lng:p.coords.longitude};saveS();render()},()=>toast("Position refusée"),{timeout:15000,maximumAge:600000,enableHighAccuracy:true})};return}
+      locate().then(p=>{S.qibla={lat:p.coords.latitude,lng:p.coords.longitude};saveS();render()},e=>{const m=locErr(e);if(m==="DENIED"){toast("La localisation est bloquée");if(!app.querySelector(".lochelp"))app.insertAdjacentHTML("beforeend",LOC_HELP)}else toast(m)})};return}
   const b=qiblaBearing(L.lat,L.lng),km=distKm(L.lat,L.lng);
   const ticks=Array.from({length:72},(_,i)=>{const a=i*5,long=a%30===0;return `<line x1="100" y1="${long?8:11}" x2="100" y2="16" stroke="currentColor" stroke-width="${long?1.6:0.8}" opacity="${long?.8:.4}" transform="rotate(${a} 100 100)"/>`}).join("");
   const card=(t,a)=>`<text x="100" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="${t==="N"?"var(--bad)":"currentColor"}" font-family="Inter,sans-serif" transform="rotate(${a} 100 100)">${t}</text>`;
