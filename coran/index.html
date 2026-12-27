@@ -520,6 +520,27 @@ h1,.brand,.hero h1,.ptnext .big,.stat b,.fdate b,.lnum{font-variant-numeric:lini
 .cta.gold{background:var(--surface)!important}
 .list>.cta,.list>a.card,.list>.card{margin-bottom:0!important}
 .list{display:flex;flex-direction:column;gap:10px!important}
+
+.recav{flex:none;border-radius:50%;display:inline-block;vertical-align:middle}
+.recBtn{display:inline-flex!important;align-items:center;gap:8px;padding-left:5px!important;max-width:100%}
+.recBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pAv{display:flex}#pAv:empty{display:none}
+.imm-rec{display:flex;align-items:center;justify-content:center;gap:7px}
+.rsheet{position:fixed;inset:0;z-index:60;pointer-events:none}
+.rsheet.on{pointer-events:auto}
+.rs-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
+.rsheet.on .rs-bg{opacity:1}
+.rs-in{position:absolute;left:0;right:0;bottom:0;max-height:82vh;display:flex;flex-direction:column;background:var(--bg);border-radius:20px 20px 0 0;border-top:1px solid var(--line);transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px);max-width:640px;margin:0 auto}
+.rsheet.on .rs-in{transform:none}
+.rs-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px}
+.rs-h h2{margin:0;font-family:var(--f-title);font-size:24px}
+.rs-list{overflow:auto;padding:0 10px 14px}
+.rs-it{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 8px;color:var(--ink);font:inherit;cursor:pointer}
+.rs-it:last-child{border-bottom:0}
+.rs-it b{display:block;font-weight:600;font-size:15px}
+.rs-it small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.rs-it.on{background:var(--accent-soft);border-radius:12px}
+.rs-it.on b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -538,7 +559,7 @@ setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},7
 
 <div class="player" id="player"><div class="wrap"><div class="card">
   <button class="iconbtn" id="pPlay" aria-label="Pause"></button>
-  <div class="lbl" id="pLbl"></div>
+  <span id="pAv"></span><div class="lbl" id="pLbl"></div>
   <button class="iconbtn" id="pCont" aria-label="Enchaîner les sourates" title="Enchaîner les sourates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg></button>
   <button class="iconbtn" id="pSleep" aria-label="Minuteur de sommeil" title="Minuteur de sommeil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><b id="pSleepT"></b></button>
   <button class="iconbtn" id="pStop" aria-label="Arrêter"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
@@ -685,7 +706,7 @@ function playQueue(items,repeat,cb){afterQueue=null;queue=items;qi=0;rep=0;onTra
 function playCur(){const it=queue[qi];if(!it){if(sleepSurah){sleepSurah=false;updSleep();toast("Bonne nuit");stopAudio();return}if(afterQueue){const f=afterQueue;afterQueue=null;return f()}stopAudio();return}
   if(!it._c||it._r!==S.reciter){it._c=audioUrls(it.kind||"audio",it.kind==="audio-surah"?it.n:it.g);it._i=0;it._r=S.reciter}
   setSrc(it);
-  $("#player").classList.add("on");$("#pLbl").textContent=it.label+(audio._repeat>1?` · ${rep+1}/${audio._repeat}`:"");$("#pPlay").innerHTML=ICON_PAUSE;
+  $("#player").classList.add("on");$("#pAv").innerHTML=recAv(S.reciter,34);$("#pLbl").textContent=it.label+(audio._repeat>1?` · ${rep+1}/${audio._repeat}`:"");$("#pPlay").innerHTML=ICON_PAUSE;
   document.querySelectorAll(".playing").forEach(e=>e.classList.remove("playing"));
   if(it.a&&!document.hidden){const el=(it.s&&document.getElementById(`v${it.s}-${it.a}`))||document.getElementById("a"+it.a);if(el){el.classList.add("playing");if(queue.length>1)el.scrollIntoView({behavior:"smooth",block:"center"})}}
   setSession(it);if(onTrack)onTrack(it)}
@@ -709,7 +730,9 @@ audio.addEventListener("timeupdate",()=>{if(!sleepAt)return;const left=sleepAt-D
 // Écran de verrouillage / centre de contrôle (iPhone, Android)
 function setSession(it){if(!("mediaSession" in navigator)||typeof MediaMetadata==="undefined")return;
   const rec=(RECITERS.find(r=>r[0]===S.reciter)||[,""])[1];
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:rec,album:"Coran",artwork:[{src:new URL("icon-photo-512.png",location.href).href,sizes:"512x512",type:"image/png"}]})}catch(e){}}
+  const photo={src:new URL("icon-photo-512.png",location.href).href,sizes:"512x512",type:"image/png"};
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:rec,album:"Coran",artwork:[photo]})}catch(e){}
+  recArt().then(u=>{if(!u)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:it.label,artist:rec,album:"Iqra",artwork:[{src:u,sizes:"512x512",type:"image/png"},photo]})}catch(e){}})}
 if("mediaSession" in navigator){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
   h("play",()=>audio.play().catch(()=>{}));h("pause",()=>audio.pause());h("stop",stopAudio);
   h("nexttrack",()=>{if(qi<queue.length-1){qi++;rep=0;playCur()}});
@@ -934,7 +957,7 @@ function viewImm(n,d,a0){
    <div class="imm-mid" id="immMid"><div class="imm-v" id="immV"></div></div>
    <div class="imm-bot"><div class="imm-prog"><i id="immProg"></i></div>
     <div class="imm-ctl"><button class="imm-b" id="immPrev" aria-label="Verset précédent">${I("prev")}</button><button class="imm-b big" id="immPlay" aria-label="Lecture">${ICON_PLAY}</button><button class="imm-b" id="immNext" aria-label="Verset suivant">${I("next")}</button></div>
-    <div class="imm-rec">${esc(reciterName())}${S.cont?" · lecture continue":""}</div></div>
+    <div class="imm-rec">${recAv(S.reciter,22)}${esc(reciterName())}${S.cont?" · lecture continue":""}</div></div>
    <div class="imm-pick" id="immPick" hidden>${SCENES.map(([k,l])=>`<button class="scb ${S.scene===k?"on":""}" data-iscn="${k}">${sceneHTML(k)}<span>${l}</span></button>`).join("")}</div></div>`;
   document.body.appendChild(el);document.body.classList.add("immOn");
   imm={n,d,a:Math.min(Math.max(1,a0),d.length),playing:false};
@@ -1563,8 +1586,49 @@ function viewQibla(app){
 }
 
 let readObs=null;
-const recSelect=()=>`<select class="btn sm recSel" aria-label="Récitateur" style="max-width:100%">${RECITERS.map(([v,l])=>`<option value="${v}" ${S.reciter===v?"selected":""}>${l}</option>`).join("")}</select>`;
-function bindRec(app){app.querySelectorAll(".recSel").forEach(x=>x.onchange=e=>{S.reciter=e.target.value;saveS();if(queue.length)stopAudio();toast("Récitateur : "+reciterName())})}
+// Médaillons calligraphiés des récitateurs (pas de photos : droits d'auteur)
+const REC_INFO={
+ "ar.alafasy":["العفاسي","Koweït","Murattal"],"ar.abdurrahmaansudais":["السديس","Arabie saoudite","Imam de la Mosquée sacrée"],
+ "ar.saoodshuraym":["الشريم","Arabie saoudite","Ancien imam de la Mosquée sacrée"],"ar.mahermuaiqly":["المعيقلي","Arabie saoudite","Imam de la Mosquée sacrée"],
+ "ar.shaatree":["الشاطري","Arabie saoudite","Murattal"],"ar.ahmedajamy":["العجمي","Arabie saoudite","Murattal"],
+ "ar.hanirifai":["الرفاعي","Arabie saoudite","Murattal"],"ar.husary":["الحصري","Égypte","Murattal, très clair pour apprendre"],
+ "ar.husarymujawwad":["الحصري","Égypte","Mujawwad (psalmodié)"],"ar.minshawi":["المنشاوي","Égypte","Murattal"],
+ "ar.minshawimujawwad":["المنشاوي","Égypte","Mujawwad (psalmodié)"],"ar.abdulbasitmurattal":["عبد الباسط","Égypte","Murattal"],
+ "ar.abdulsamad":["عبد الباسط","Égypte","Mujawwad (psalmodié)"],"ar.hudhaify":["الحذيفي","Arabie saoudite","Imam de la Mosquée du Prophète"],
+ "ar.muhammadayyoub":["أيوب","Arabie saoudite","Ancien imam de la Mosquée du Prophète"],"ar.muhammadjibreel":["جبريل","Égypte","Murattal"],
+ "ar.abdullahbasfar":["بصفر","Arabie saoudite","Murattal"],"ar.ibrahimakhbar":["الأخضر","Arabie saoudite","Murattal"],
+ "ar.aymanswoaid":["سويد","Syrie","Murattal, spécialiste du tajwid"]};
+const recInfo=id=>REC_INFO[id]||["قارئ","",""];
+function starPts(cx,cy,R,r){let d="";for(let i=0;i<16;i++){const a=Math.PI*i/8-Math.PI/2,q=i%2?r:R;d+=(i?"L":"M")+(cx+q*Math.cos(a)).toFixed(2)+" "+(cy+q*Math.sin(a)).toFixed(2)}return d+"Z"}
+function recAv(id,sz=40){const ar=recInfo(id)[0],fs=ar.length>7?21:ar.length>5?26:31;
+  return `<svg class="recav" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#1a150e"/>
+  <path d="${starPts(50,50,46,40)}" fill="none" stroke="#d8b26a" stroke-width="1.3" opacity=".75"/><circle cx="50" cy="50" r="35" fill="none" stroke="#d8b26a" stroke-width=".8" opacity=".55"/>
+  <text x="50" y="52" text-anchor="middle" dominant-baseline="middle" font-family="Amiri Quran,Scheherazade New,serif" font-size="${fs}" fill="#ecd29a" direction="rtl">${ar}</text></svg>`}
+const recShort=id=>((RECITERS.find(r=>r[0]===id)||[,""])[1]).replace(/\s*\(.*\)$/,"");
+const recSelect=()=>`<button class="btn sm recBtn" type="button">${recAv(S.reciter,26)}<span>${esc(recShort(S.reciter))}</span><svg class="i sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button>`;
+function bindRec(app){app.querySelectorAll(".recBtn").forEach(x=>x.onclick=openRecSheet)}
+function setReciter(v){S.reciter=v;saveS();if(queue.length)stopAudio();artCache=null;toast("Récitateur : "+reciterName())}
+function openRecSheet(){const d=document.createElement("div");d.className="rsheet";
+  d.innerHTML=`<div class="rs-bg"></div><div class="rs-in" role="dialog" aria-label="Choisir un récitateur"><div class="rs-h"><h2>Récitateur</h2><button class="iconbtn rs-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rs-list">${RECITERS.map(([v,l])=>{const [,c,n]=recInfo(v);return `<button class="rs-it ${S.reciter===v?"on":""}" data-v="${v}">${recAv(v,52)}<span><b>${esc(l)}</b><small>${esc(c)}${n?" · "+esc(n):""}</small></span></button>`}).join("")}</div></div>`;
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add("on"));
+  const close=()=>{d.classList.remove("on");setTimeout(()=>d.remove(),250)};
+  d.querySelector(".rs-bg").onclick=close;d.querySelector(".rs-x").onclick=close;
+  d.querySelectorAll(".rs-it").forEach(b=>b.onclick=()=>{setReciter(b.dataset.v);close();render()});
+  const on=d.querySelector(".rs-it.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),50)}
+// Image du médaillon pour l'écran verrouillé / CarPlay
+let artCache=null;
+async function recArt(){if(artCache&&artCache.id===S.reciter)return artCache.url;
+  try{const id=S.reciter,ar=recInfo(id)[0],c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");
+    try{await document.fonts.load('120px "Amiri Quran"')}catch(e){}
+    x.fillStyle="#1a150e";x.fillRect(0,0,512,512);
+    const g=x.createRadialGradient(256,230,20,256,256,300);g.addColorStop(0,"rgba(216,178,106,.18)");g.addColorStop(1,"rgba(216,178,106,0)");x.fillStyle=g;x.fillRect(0,0,512,512);
+    x.strokeStyle="rgba(216,178,106,.75)";x.lineWidth=5;x.stroke(new Path2D(starPts(256,256,236,205)));
+    x.strokeStyle="rgba(216,178,106,.5)";x.lineWidth=3;x.beginPath();x.arc(256,256,180,0,7);x.stroke();
+    x.fillStyle="#ecd29a";x.textAlign="center";x.textBaseline="middle";x.direction="rtl";
+    let fs=150;x.font=`${fs}px "Amiri Quran", serif`;while(x.measureText(ar).width>300&&fs>60){fs-=6;x.font=`${fs}px "Amiri Quran", serif`}
+    x.fillText(ar,256,262);
+    const url=c.toDataURL("image/png");artCache={id,url};return url}catch(e){return null}}
 // Lecture simple en continu : les sourates s'enchaînent en faisant défiler, comme dans un mushaf.
 let mus=null;
 function surahBlock(n,d){const s=SURAHS[n-1];return `<section class="card mushaf" id="sh${n}" data-s="${n}">
@@ -1721,7 +1785,7 @@ function viewSettings(app){
     <div class="seg" style="margin:0">${[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(([v,l])=>`<button class="${S.theme===v?"on":""}" data-thm="${v}">${l}</button>`).join("")}</div>
   </div>
   <div class="card pad settings" style="margin-top:14px">
-    <label>Récitateur<select id="sRec">${RECITERS.map(([v,l])=>`<option value="${v}" ${S.reciter===v?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label><span>Récitateur</span>${recSelect()}</label>
     <label>Vitesse de lecture<select id="sSpd">${[0.75,0.9,1,1.25].map(v=>`<option value="${v}" ${S.speed===v?"selected":""}>× ${v}</option>`).join("")}</select></label>
     <label>Répétitions par verset<select id="sRep">${[1,3,5,7,10].map(v=>`<option value="${v}" ${S.repeat===v?"selected":""}>× ${v}</option>`).join("")}</select></label>
     <label>Objectif : nouveaux versets / jour<input id="sGoal" type="number" min="1" max="50" value="${S.goal}" style="width:76px"></label>
@@ -1739,7 +1803,7 @@ function viewSettings(app){
   <input type="file" id="fileIn" accept="application/json" hidden>
   <p class="note">Ta progression est enregistrée sur cet appareil uniquement. Les sourates déjà ouvertes restent disponibles hors connexion.</p>`;
   const on=(id,fn)=>$(id).onchange=e=>{fn(e.target);saveS()};
-  on("#sRec",t=>S.reciter=t.value);on("#sSpd",t=>S.speed=+t.value);on("#sRep",t=>S.repeat=+t.value);
+  on("#sSpd",t=>S.speed=+t.value);on("#sRep",t=>S.repeat=+t.value);
   on("#sGoal",t=>S.goal=Math.max(1,Math.min(50,+t.value||5)));on("#sTr",t=>S.translit=t.checked);on("#sFr",t=>S.trans=t.checked);on("#sBism",t=>S.bismAudio=t.checked);on("#sBg",t=>S.bgAudio=t.checked);on("#sCont",t=>{S.cont=t.checked;updCont()});
   app.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>{S.palette=b.dataset.pal;saveS();applyTheme();viewSettings(app)});
   app.querySelectorAll("[data-scn]").forEach(b=>b.onclick=()=>{S.scene=b.dataset.scn;saveS();viewSettings(app)});
